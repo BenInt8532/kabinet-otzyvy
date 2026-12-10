@@ -1,0 +1,61 @@
+{% from "_metki.html" import stroka %}
+{# «Все отзывы клиники» обеих ролей: части «Без ответа» / «Идёт разбор» / «Отвеченные»,
+   в каждой «Плохие» / «Хорошие» / «Прочие»; у управляющего всё свёрнуто (vse.svernuto) #}
+{% set sv = vse.svernuto %}
+{% set teg = 'details' if sv else 'div' %}
+{# поля «с … по …» (по умолчанию 30 дней до сегодня), «за всё время» - от первого отзыва;
+   поиск - в выбранных датах #}
+{# кнопки периода по дате отзыва (PERIODY_VSE); поля «с … по …» - свои даты #}
+<nav class="period period-vse" aria-label="Период">
+  {% for k in vse.knopki %}
+  <a class="b{% if k.vybran %} main{% endif %}" href="{{ k.url }}"{% if k.kod == 'vse' %} id="za-vse-vremya"{% endif %}{% if k.vybran %} aria-current="page"{% endif %}>{{ k.nazvanie }}</a>
+  {% endfor %}
+</nav>
+<form method="get" action="{{ vse.action }}" class="forma-poiska forma-vse" role="search">
+  <div class="stroka-dat">
+    {# «Только мои ответы» - даты по дню ответа #}
+    <label for="vse-s">{{ 'Ответ с' if vse.moi else 'Отзыв с' }}</label>
+    <input type="date" id="vse-s" name="s" value="{{ vse.s }}">
+    <label for="vse-po">по</label>
+    <input type="date" id="vse-po" name="po" value="{{ vse.po }}">
+  </div>
+  {# только у администратора: переключатель «Только мои ответы» #}
+  {% if vse.moi is not none %}
+  <label class="pereklyuchatel tolko-moi">
+    <input type="checkbox" role="switch" name="moi" value="1" id="tolko-moi"{% if vse.moi %} checked{% endif %} data-otpravit-srazu>
+    <span class="polzunok" aria-hidden="true"></span>
+    <span class="pereklyuchatel-tekst">Только мои ответы</span>
+  </label>
+  {% endif %}
+  <label for="poisk-q" class="podpis-poiska">Поиск по имени и словам отзыва (в выбранных датах)</label>
+  <div class="stroka-poiska">
+    <input type="search" id="poisk-q" name="q" value="{{ vse.q }}" maxlength="200">
+    <button type="submit" class="b main">Найти</button>
+  </div>
+  {% if vse.izmeneno %}<a class="ssylka-malaya sbrosit" href="{{ vse.action }}">Сбросить</a>{% endif %}
+</form>
+{# число - у выбранных дат (в заголовке читалось бы как «у клиники всего N»); подпись
+   строится из выбранных дат, а не «Последние 30 дней» #}
+<p class="itogi" id="itogi-vse">{{ vse.itogi_tekst }}</p>
+<section class="vse-otzyvy{% if sv %} vse-svernuto{% endif %}" id="spisok-{{ vse.id }}">
+  {% if not vse.vsego %}<p>{{ vse.pusto }}</p>{% endif %}
+  {% for ch in vse.chasti %}
+  <{{ teg }} class="vse-chast" id="chast-{{ ch.kod }}">
+    {% if sv %}<summary>{% endif %}<h2>{{ ch.nazvanie }} ({{ ch.chislo }})</h2>{% if sv %}</summary>{% endif %}
+    {% for g in ch.gruppy %}
+    <{{ teg }} class="vse-gruppa gruppa-{{ g.kod }}" id="gruppa-{{ ch.kod }}-{{ g.kod }}">
+      {% if sv %}<summary>{% endif %}<h3>{{ g.nazvanie }} ({{ g.stroki|length }})</h3>{% if sv %}</summary>{% endif %}
+      {# галочки только в «Без ответа»: отвеченный передают по одному - из его карточки;
+         data-spisok-galochek - граница диапазона Shift+щелчка #}
+      <div class="vse-stroki" data-spisok-galochek>
+      {% for r in g.stroki %}
+      {{ stroka(r, vse.galochki and ch.kod == 'bez-otveta') }}
+      {% else %}
+      <p class="podpis-mut">Нет</p>
+      {% endfor %}
+      </div>
+    </{{ teg }}>
+    {% endfor %}
+  </{{ teg }}>
+  {% endfor %}
+</section>

@@ -1,0 +1,4 @@
+# Питон сбора отзывов (KABINET_SBOR_PY): сборщики kabinet/sbor/sbor_*_perehvat.py, нужен только playwright.
+# Версии - как в окружении, где сбор проверен 02.12.
+# После установки: python -m playwright install chromium   (на Linux-сервере ещё: python -m playwright install-deps chromium)
+playwright==1.64.0

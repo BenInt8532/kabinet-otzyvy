@@ -1,0 +1,28 @@
+# настройки и ключи
+.env
+.env.*
+!.env.example
+
+# окружение Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# данные: базы, файлы разбора, сборы
+data/
+tmp/
+*.db
+*.db-shm
+*.db-wal
+
+# список клиник с накруткой - внешние данные, в модуль не входят (цепочка без него ставит «net»)
+cepochka/algoritm-v1d-kliniki.csv
+
+# логи
+*.log
+logs/
+scripts/logs/
+
+# список клиник-источников живого демо (свои ссылки) - образец: demo/kliniki-istochniki.example.json
+demo/kliniki-istochniki.json

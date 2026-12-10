@@ -1,0 +1,68 @@
+{# Общая разметка экрана управляющего: бейджи, строка отзыва, заголовок свёрнутого списка. #}
+{# одна метка из разных источников - в строке один раз #}
+{% macro metki(spisok) %}{% for m in spisok|unique(attribute='tekst') %}<span class="metka-upr {{ m.klass }}">{{ m.tekst }}</span>{% endfor %}{% endmacro %}
+
+{# перевод казахского отзыва на русский - под оригиналом в строке (только когда строка показывает слова оригинала, а не
+   суть); r.perevod - начало перевода; чей перевод на экране не пишется #}
+{% macro perevod(r) %}{% if r.perevod %}<span class="perevod-stroka" data-perevod>Перевод на русский: {{ r.perevod }}</span>{% endif %}{% endmacro %}
+
+{# «Все отзывы» управляющего (marshruty_spisok.o_zakrytii): под закрытым отзывом - кто ответил и когда, ответ на
+   площадке или «Закрыто без ответа: <причина>» #}
+{% macro o_zakrytii(z) %}
+  {% if z.bez_otveta %}
+  <span class="metka o-zakrytii">{{ z.bez_otveta_tekst }}{% if z.opublikovano %} {{ z.opublikovano }}{% endif %}</span>
+  {% elif z.na_ploshchadke %}
+  <span class="metka o-zakrytii">Ответ на площадке{% if z.opublikovano %} {{ z.opublikovano }}{% endif %}</span>
+  {% else %}
+  {% if z.opublikovano %}<span class="metka o-zakrytii">опубликовано {{ z.opublikovano }}</span>{% endif %}
+  {% if z.otvetil %}<span class="metka o-zakrytii">ответил: {{ z.otvetil }}</span>{% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% macro ssylka(r, dop_klass=None) %}
+{# r.prosrochen - просроченная задача администратора: красная рамка строки, в какой бы группе она ни стояла #}
+<a class="stroka stroka-upr{% if r.prosrochen %} prosrochen{% endif %}{% if dop_klass %} {{ dop_klass }}{% endif %}" href="/otzyv/{{ r.otzyv_id }}">
+  <span class="data">{{ r.data }}</span>
+  <span class="zvezdy">{{ r.zvezdy }}</span>
+  {% if r.avtor %}<span class="avtor">{{ r.avtor }}</span>{% endif %}
+  <span class="nachalo pro-chto">{{ r.pro_chto }}</span>
+  {{ perevod(r) }}
+  {{ metki(r.metki) }}
+  {# «Только мои ответы» во «Всех отзывах» администратора: когда ответил #}
+  {% if r.otvetil_kogda %}<span class="metka otvetil-kogda">ответил {{ r.otvetil_kogda }}</span>{% endif %}{% if r.o_zakrytii %}{{ o_zakrytii(r.o_zakrytii) }}{% endif %}
+  {# задача у администратора: передал управляющий, ответа ещё нет #}
+  {% if r.peredan_admin %}<span class="metka metka-peredan">У администратора</span>{% endif %}
+  {% if r.kommentarij %}<span class="metka kommentarij-upr">Комментарий управляющего: «{{ r.kommentarij }}»</span>{% endif %}
+  {# «Нужна срочная помощь» администратора в «Ответить» управляющего - с пометкой, чья задача #}
+  {% if r.u_admina %}<span class="metka metka-peredan">У администратора</span>{% endif %}
+  {# не «не разобран»: читалось бы как «я ещё не разобрал» #}
+  {% if r.ne_razobran %}<span class="metka metka-ne-razobran">ИИ не обработал</span>{% endif %}
+  {# метки «Итог: …» нет: итог связи на экран не идёт #}
+  {# пометки демо на экране нет; otzyvy.demo в базе остаётся #}
+</a>
+{% endmacro %}
+
+{# galochka - только список «Все отзывы клиники» на «Просмотреть все» управляющего: там каждый отзыв один раз, галочка
+   для массовой передачи администратору (в смысловых группах галочек нет) #}
+{% macro stroka(r, galochka=False) %}
+{% if galochka %}
+<div class="stroka-s-galochkoj">
+  <label class="galochka" title="Отметить для передачи администратору"><input type="checkbox" name="otzyv_id" value="{{ r.otzyv_id }}" form="forma-peredat" data-galochka> <span class="skryto">Отметить</span></label>
+  {{ ssylka(r) }}
+</div>
+{% else %}
+{{ ssylka(r) }}
+{% endif %}
+{% endmacro %}
+
+{# число в шапке выпадающего списка - один вид у обеих ролей: «Новые (3)» - в скобках сразу за названием, без плашки;
+   красное - красным текстом. #}
+{% macro chislo(n, krasnoe=False, slova=None) %} <span class="v-skobkah">(<span class="schet {{ 's1-hi' if krasnoe else 's1-ser' }}">{{ n|skolko(*slova) if slova else n }}</span>)</span>{% endmacro %}
+
+{# число - ссылка на эти отзывы (put + parametry через urlencode), ноль - текстом;
+   kod - data-chislo для тестов #}
+{% macro ssylka_chisla(n, put, parametry, kod=None) %}{% if n %}<a class="chislo-ssylka" href="{{ put }}?{{ parametry|urlencode }}"{% if kod %} data-chislo="{{ kod }}"{% endif %}>{{ n }}</a>{% elif kod %}<span data-chislo="{{ kod }}">{{ n }}</span>{% else %}{{ n }}{% endif %}{% endmacro %}
+
+{% macro zagolovok(s) %}
+<summary class="spisok-zagolovok {{ 'est-krasnye' if s.krasnye else 'spokojnyj' }}"><span class="spisok-nazvanie">{{ s.nazvanie }}</span>{% if s.chislo is not none %}{{ chislo(s.chislo, s.krasnye) }}{% endif %}{% if s.za_period %}<span class="za-period"> · {{ s.za_period }}</span>{% endif %}</summary>
+{% endmacro %}

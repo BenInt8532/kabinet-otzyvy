@@ -1,0 +1,80 @@
+{# Действия управляющего в карточке: «Опубликовал», «Передать администратору», «Просмотрено»
+   (одна кнопка вместо «Проверил» и «Видел»). Кнопки выглядят и раскладываются так же, как у администратора.
+   Подключается по частям:
+   chast = 'opublikoval' - кнопка «Опубликовал» в ряду с «Открыть на площадке»; 'podskazka' - подсказка под этим рядом;
+   'peredat' - «Открыть снова» (закрытый отзыв) и «Передать администратору» в ряду второстепенных кнопок; 'ostalnoe' -
+   «Проверьте», «Пациент вышел на связь» и кнопка «Просмотрено» внизу правой колонки. Пометка «… передал администратору»
+   - в «Что сделать» (kartochka.html). #}
+{% if chast == 'opublikoval' %}
+{# отзыв «не про нас» без черновика - «Опубликовал» нет, закрытие - «Закрыть без ответа» #}
+{% if k.status in ('otkryta', 'korotkij_opublikovan', 'peredana') and not k.otvet_ne_nuzhen %}
+<form method="post" action="/upravlyayushchij/otzyv/{{ k.id }}/opublikoval" class="forma-dejstvie">
+  <input type="hidden" name="status_bylo" value="{{ k.status }}">{# повторная отправка ничего не меняет #}
+  {# управляющий отвечает в карточке любого отзыва так же, как администратор - этапы те же #}
+  <button type="submit" class="b main">{{ k.opublikoval_tekst }}</button>
+</form>
+{% endif %}
+{% elif chast == 'podskazka' %}
+{% if k.status in ('otkryta', 'korotkij_opublikovan', 'peredana') and not k.otvet_ne_nuzhen %}
+<p class="podskazka-ploshchadki">«{{ k.opublikoval_tekst }}» — отметьте после того, как вставили ответ на площадке</p>
+{% endif %}
+{# «Открыть снова» - задача у управляющего; «Передать администратору» - у администратора #}
+{% if k.status == 'otvechena' %}<p class="podskazka-ploshchadki">{% if k.zakryto_bez_otveta %}Задача закрыта без ответа{% else %}Ответ уже опубликован{% endif %}. «Открыть снова» — она снова откроется у вас; «Передать администратору» — у администратора.</p>{% endif %}
+{% elif chast == 'peredat' %}
+{# на отвеченном и закрытом без ответа отзыве -
+   второстепенная кнопка «Открыть снова»; задача снова открыта у управляющего (marshruty_upravlyayushchij.otkryt_snova) #}
+{% if k.status == 'otvechena' %}
+<form method="post" action="/upravlyayushchij/otzyv/{{ k.id }}/otkryt-snova" class="forma-dejstvie forma-otkryt-snova">
+  <input type="hidden" name="status_bylo" value="{{ k.status }}">{# повторная отправка ничего не меняет #}
+  <button type="submit" class="b">Открыть снова</button>
+</form>
+{% endif %}
+{# «Передать администратору» - из полной карточки любого отзыва, в том числе уже опубликованного #}
+<details class="peredat-adm-forma knopka-raskryt">
+  <summary class="b">Передать администратору</summary>
+  <div class="body">
+    <form method="post" action="/upravlyayushchij/otzyv/{{ k.id }}/peredat">
+      <label for="peredat-kommentarij">Комментарий для администратора (необязательно)</label>
+      <textarea class="ot" id="peredat-kommentarij" name="kommentarij" rows="3" maxlength="1000"></textarea>
+      {# срок необязателен, по умолчанию - срок модуля; изменённый - главный, у администратора «срок от управляющего» #}
+      <label for="peredat-srok">Срок для администратора (необязательно)</label>
+      <input class="ot" type="date" id="peredat-srok" name="srok" value="{{ k.srok_peredachi }}" min="{{ k.segodnya }}">
+      <button type="submit" class="b main">Передать</button>
+    </form>
+  </div>
+</details>
+{% else %}
+{% set pr = k.prosmotreno_upr %}
+{% if pr %}
+{# одна тёмная
+   кнопка «Просмотрено» вместо «Проверил» и «Видел»; ставит обе отметки - отзыв уходит из «Проверить» и из «Пациент
+   вышел на связь». Что проверить и итог связи - строками над кнопкой; заметка одна, администратору не показывается. #}
+<section class="blok blok-upr" id="prosmotreno-upr">
+{% if k.razbor_upr %}
+<div class="podblok razbor-upr">
+  {# подписи с большой буквы; в блок попадают только отвеченные #}
+  <h4>Проверьте ответ администратора</h4>
+  <p>Причина: {{ k.razbor_upr.prichiny|join(", ") }}</p>
+  <p>Кто в отзыве: {{ k.razbor_upr.kto }}</p>
+</div>
+{% endif %}
+{% if k.svyaz_upr %}
+{# пациент вышел на связь - отзыв в части «Пациент вышел на связь» экрана управляющего, пока он не нажал «Просмотрено».
+   Что сказал пациент - в общих «Заметках» отзыва #}
+<div class="podblok svyaz-upr" id="svyaz-upr">
+  <h4>Пациент вышел на связь</h4>
+  {# строки «Итог: …» нет - итог связи на экран не идёт #}
+  <p>С чем вышел на связь и чем закончилось — в заметках ниже{% if k.svyaz_staryj_tekst %}; записано раньше: {{ k.svyaz_staryj_tekst }}{% endif %}.</p>
+</div>
+{% endif %}
+<div class="podblok prosmotreno-forma">
+  <p class="prosmotreno-sostoyanie">{% if pr.da %}Просмотрено {{ pr.kogda }}{% if not pr.zametka %} — без заметки{% endif %}{% else %}Ещё не просмотрено{% endif %}</p>
+  <form method="post" action="/upravlyayushchij/otzyv/{{ k.id }}/prosmotreno" class="forma-prosmotreno">
+    <label for="prosmotreno-zametka">Заметка для себя (необязательно, администратор её не видит)</label>
+    <textarea class="ot" id="prosmotreno-zametka" name="zametka" rows="3" maxlength="1000">{{ pr.zametka }}</textarea>
+    <button type="submit" class="b main">{% if pr.da %}Сохранить заметку{% else %}Просмотрено{% endif %}</button>
+  </form>
+</div>
+</section>
+{% endif %}
+{% endif %}

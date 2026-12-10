@@ -1,0 +1,431 @@
+/* Нижняя часть экрана управляющего (план 02-03): переключатель периода и полосы тем.
+   Только переменные палитры stil.css; вид кнопок - как .b / .b.main макета C, телефон - как макет A. */
+
+/* переключатель периода - одной строкой слева направо, сегменты одинаковой ширины, ~42 px высотой; один вид на
+   компьютере и телефоне, в полосе периода дашборда и в архиве «Отвеченные» */
+.period {
+  display: inline-flex; flex-wrap: nowrap; max-width: 100%; margin-bottom: 8px;
+  border: 1.5px solid #dbe2e5; border-radius: 9px; overflow: hidden; background: #fff;
+}
+.period .b {
+  flex: 1 1 0; min-width: 0; margin: 0; border: 0; border-radius: 0; border-left: 1px solid #dbe2e5;
+  min-height: 42px; padding: 9px 16px; text-align: center; white-space: nowrap;
+}
+.period .b:first-child { border-left: 0; }
+
+/* «Все отзывы клиники»: даты в одну строку с «за всё время», ниже поиск во всю ширину с «Найти» */
+.forma-vse { margin-bottom: 14px; }
+.stroka-dat { display: flex; align-items: center; gap: 6px 8px; }
+.stroka-dat label { font-size: 14px; color: var(--mut); white-space: nowrap; }
+.stroka-dat input[type="date"] {
+  flex: 0 1 170px; min-width: 0; padding: 8px 8px; border: 1.5px solid #dbe2e5; border-radius: 8px;
+  font-family: inherit; font-size: 14.5px; color: var(--ink); background: #fff;
+}
+.ssylka-malaya { font-size: 13.5px; white-space: nowrap; }
+.podpis-poiska { display: block; font-size: 12.5px; color: var(--mut); margin: 10px 0 4px; }
+.stroka-poiska { display: flex; gap: 8px; }
+.stroka-poiska input[type="search"] {
+  flex: 1 1 auto; min-width: 0; padding: 9px 12px; border: 1.5px solid #dbe2e5; border-radius: 8px;
+  font-family: inherit; font-size: 15px; color: var(--ink); background: #fff;
+}
+.stroka-poiska .b { flex: none; margin: 0; }
+.forma-vse .sbrosit { display: block; text-align: right; margin-top: 4px; }
+.period-podpis { font-size: 13px; color: var(--mut); margin-bottom: 8px; }
+.itogi { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.demo-primechanie {
+  background: #e1e7ea; color: var(--ink); border-radius: 8px; padding: 9px 12px;
+  font-size: 13.5px; font-weight: 600; margin-bottom: 8px;
+}
+.demo-podpis { font-size: 13px; color: var(--mut); font-weight: 600; margin: 4px 0 8px; }
+
+/* строка темы: название, число, пометка; под ней полоса во всю ширину */
+.tema-stroka {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; font-size: 14px;
+}
+.tema-nazvanie { font-weight: 600; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.tema-chislo { color: var(--mut); }
+
+/* полоса: элемент meter без библиотек, одинаковый цвет в Chrome/Edge и Firefox */
+meter.polosa {
+  display: block; flex: 1 1 100%; width: 100%; height: 10px; border: 0; border-radius: 5px;
+  background: var(--accbg); -webkit-appearance: none; appearance: none;
+}
+meter.polosa::-webkit-meter-bar { background: var(--accbg); border: 0; border-radius: 5px; height: 10px; }
+meter.polosa::-webkit-meter-optimum-value,
+meter.polosa::-webkit-meter-suboptimum-value,
+meter.polosa::-webkit-meter-even-less-good-value { background: var(--acc); border-radius: 5px; }
+meter.polosa::-moz-meter-bar { background: var(--acc); border-radius: 5px; }
+
+/* шапка вложенного выпадающего списка (группа «Чего не хватает», человек в «Сотрудниках», «Проверено», «Ушли к другим»,
+   сотрудник на странице «Сотрудники») - один вид у обеих ролей: обычные буквы, название слева, число в скобках сразу за
+   ним, стрелка справа. */
+summary.podspisok {
+  text-transform: none; letter-spacing: 0; font-size: 14.5px; font-weight: 600; color: var(--ink);
+  justify-content: flex-start; flex-wrap: wrap; gap: 4px 0;
+}
+summary.podspisok::after { flex: none; margin-left: auto; padding-left: 12px; }
+summary.podspisok .metka { margin-left: 8px; }
+.nehvatka .body details .body .stroka:last-child { margin-bottom: 0; }
+
+/* «На что жалуются» свёрнутым списком: строка темы - заголовок раскрывающейся темы */
+.temy .body details summary.tema-stroka { text-transform: none; letter-spacing: 0; color: var(--ink); cursor: pointer; }
+.temy .body details summary.tema-stroka::after { flex: none; margin-left: 12px; }
+.temy .body details .body .stroka:last-child { margin-bottom: 0; }
+
+/* у .body li точка-маркер стоит абсолютно слева (stil.css), а «padding: 2px 0» снимал бы отступ под неё - точка
+   налезала бы на первую букву. Отступ слева оставлен под маркер. */
+.ushli-temy { list-style: none; margin: 4px 0 10px; }
+.ushli-temy li { font-size: 14px; padding: 2px 0 2px 14px; }
+
+.rabota-chisla { margin-bottom: 8px; }
+.rabota-chisla p { font-size: 14.5px; margin-bottom: 4px; }
+.podpis-mut { font-size: 12.5px; color: var(--mut); }
+.merila h3 {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700;
+  margin: 10px 0 6px;
+}
+.merila p { font-size: 14px; margin-bottom: 4px; }
+
+/* «На разбор»: вложенный список «Разобрано» и строки «Повторяется» */
+.na-razbor .povtory h3 { font-size: 15px; margin: 10px 0 4px; }
+.povtor-stroka { font-size: 14.5px; font-weight: 600; margin-bottom: 4px; }
+
+/* свёрнутые списки экрана: красные - бросаются в глаза, спокойные - серым */
+.spisok-upr { margin-bottom: 14px; }
+.spisok-upr details { margin-bottom: 0; }
+.spisok-upr summary.spisok-zagolovok {
+  text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; color: var(--ink);
+  justify-content: flex-start; padding: 14px 16px;
+}
+.spisok-upr summary.spisok-zagolovok::after { margin-left: auto; }
+.spisok-upr summary.spisok-zagolovok.spokojnyj .spisok-nazvanie { color: var(--mut); }
+/* ПРАВИЛО ЦВЕТА полос слева: красный - плохое и срочное; серый - нейтральное и сделанное; зелёный - только хорошие
+   отзывы; синий - «Пациент вышел на связь». У блока со срочным внутри - красная. */
+.spisok-upr:not(.chast) > details { border-left: 5px solid #9aa5ad; }
+.spisok-upr.srochnyj:not(.chast) > details { border-left-color: #d92c2c; }
+/* «Просмотреть все» администратора: «Плохие» - красная полоса, «Хорошие» - зелёная */
+.spisok-upr.spisok-plohie:not(.chast) > details { border-left-color: #d92c2c; }
+.spisok-upr.spisok-horoshie:not(.chast) > details,
+.spisok-upr.spisok-horoshie.srochnyj:not(.chast) > details { border-left-color: #2f9e5b; }
+/* части «Требует вашего внимания» - цвет постоянный, от чисел не зависит: «Ответить» и «Просрочено администратором» -
+   красная, «Проверить» - серая (среднее, не похвала), «Пациент вышел на связь» - синяя (единственное синее место).
+   Части «Сотрудников» полосы не имеют. */
+.spisok-upr.chast.krasnaya summary.spisok-zagolovok { border-left: 5px solid #d92c2c; border-radius: 10px 0 0 10px; }
+.spisok-upr.chast.seraya summary.spisok-zagolovok { border-left: 5px solid #9aa5ad; border-radius: 10px 0 0 10px; }
+.spisok-upr.chast.sinyaya summary.spisok-zagolovok { border-left: 5px solid #3a66c9; border-radius: 10px 0 0 10px; }
+/* «Итог: …» - серая метка; синяя - только в части «Пациент вышел на связь» */
+.metka-itog { background: #e1e7ea; color: var(--mut); }
+#spisok-svyaz .metka-itog { background: #e6edfa; color: #2c4f9e; }
+.schet { font-size: 13.5px; font-weight: 700; padding: 2px 10px; border-radius: 14px; margin-left: 10px; }
+/* экран администратора: «Новые (3)» - число в скобках, без плашки; красное - красным текстом */
+.v-skobkah { margin-left: 6px; color: var(--mut); }
+.v-skobkah .schet { font-size: inherit; padding: 0; margin: 0; border-radius: 0; background: none; color: var(--mut); }
+.v-skobkah .schet.s1-hi { color: #d92c2c; }
+.spisok-zagolovok.est-krasnye .v-skobkah { color: #d92c2c; }
+/* период в заголовке блока («· 30 дней») - серым */
+.za-period { margin-left: 4px; color: var(--mut); font-weight: 600; }
+/* блок «За неделю» внизу экрана администратора (вид - .blok, как «Статистика за период») */
+.za-nedelyu { margin-top: 24px; }
+.za-nedelyu h2 { margin-bottom: 8px; }
+.za-nedelyu .chisla p { font-size: 14.5px; margin: 4px 0; }
+.za-nedelyu .chisla .podpis-mut { font-size: 12.5px; }
+.stroka-upr { gap: 6px 10px; }
+/* каждый просроченный отзыв - в красной рамке, в какой бы группе он ни стоял: заметная рамка 2 px */
+.stroka.prosrochen { border: 2px solid #d92c2c; }
+.stroka-upr .pro-chto { flex: 1 1 260px; }
+.spisok-upr .body > .stroka:last-child { margin-bottom: 0; }
+
+/* «Просмотреть все»: галочка слева от строки, метка «Передан администратору» */
+.stroka-s-galochkoj { display: flex; align-items: flex-start; gap: 8px; }
+.stroka-s-galochkoj > .stroka { flex: 1 1 auto; min-width: 0; }
+.galochka { display: flex; align-items: center; padding-top: 14px; cursor: pointer; }
+.galochka input { width: 20px; height: 20px; }
+.skryto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.metka-peredan { background: #e1e7ea; color: var(--mut); font-weight: 600; }   /* нейтральное - серое */
+.forma-peredat { margin-bottom: 14px; }
+
+/* «Сотрудники»: строка сотрудника - имя, число жалоб, темы, ссылки на отзывы */
+.sotrudnik { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+.sotrudnik h3 { font-size: 16px; margin: 0 0 4px; }
+.sotrudnik .temy-zhalob { font-size: 14px; margin-bottom: 6px; }
+.sotrudnik ul { list-style: none; margin: 0; }
+.sotrudnik li { font-size: 14px; padding: 2px 0 2px 14px; }      /* отступ под маркер .body li */
+
+/* ---------- «Обзор за период»: шапка дашборда, не свёрнута ---------- */
+/* «.blok» - общий вид итогового блока с цифрами у обеих ролей: «Статистика за период» управляющего и «За неделю»
+   администратора */
+.blok {
+  background: #fff; border: 1px solid var(--line); border-left: 5px solid #9aa5ad; border-radius: 10px;   /* нейтральное
+     - серое */
+  padding: 14px 16px 10px; margin-bottom: 16px; min-width: 0;
+}
+.blok h2 { font-size: 20px; font-weight: 700; color: var(--ink); }
+.blok h3 { font-size: 15px; margin: 6px 0; }
+/* «Статистика за период» - тоже зелёная, как все нейтральные блоки (меньше разных цветов); тёмный цвет шапки на полосах
+   блоков не используется нигде */
+.obzor-shapka { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.obzor-shapka h2 { margin-right: auto; }
+/* полоса - «таблетка» по содержимому, не во всю ширину страницы, по центру; свой белый фон,
+   рамка и лёгкая тень - видна отдельно от блоков. Кнопки - сетка из равных
+   колонок (1fr по самой широкой), с промежутками: «Квартал» ровно посередине. */
+/* полоса не липнет - стоит на месте и уезжает при прокрутке
+   (иначе закрывала бы заголовки «Требует вашего внимания» на компьютере и телефоне) */
+.lipkij-period {
+  position: static; display: flex; align-items: center; gap: 4px 10px;
+  width: fit-content; max-width: 100%; margin: 0 auto 12px; padding: 5px 5px 5px 16px;
+  background: #fff; border: 1.5px solid var(--line); border-radius: 999px;
+  box-shadow: 0 3px 12px rgba(31, 41, 51, .14);
+}
+.lipkij-period-podpis { font-size: 14px; font-weight: 600; color: var(--mut); }
+.lipkij-period .period {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
+  width: auto; margin-bottom: 0; border: 0; border-radius: 999px; overflow: visible; background: transparent;
+}
+.lipkij-period .period .b {
+  display: block; width: auto; min-width: 104px; min-height: 40px; margin: 0; padding: 8px 20px;
+  border: 0; border-radius: 999px; text-align: center; white-space: nowrap;
+}
+.lipkij-period .period .b:not(.main):hover { background: var(--accbg); }
+.stroka-perioda { font-size: 17px; font-weight: 600; margin: 8px 0 12px; overflow-wrap: anywhere; }
+
+.plitki { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.plitka { background: #f7f9fa; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.plitka-nazvanie { font-size: 13px; color: var(--mut); font-weight: 600; }
+.plitka-chislo { font-size: 26px; font-weight: 700; color: var(--acc); line-height: 1.2; margin-top: 2px; }
+.plitka-podpis { font-size: 13px; color: var(--mut); overflow-wrap: anywhere; }
+.plitka-stroka { display: block; overflow-wrap: normal; }
+.plitka-podpis.krupno { font-size: 15px; font-weight: 600; color: var(--ink); margin-top: 4px; }
+.plitka.krasnaya { border-color: #d92c2c; background: #fdecec; }
+.plitka.krasnaya .plitka-chislo { color: #d92c2c; }
+
+/* графики «Обзора»: недели во всю ширину, под ними «За что хвалят» | «На что жалуются» */
+.grafiki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
+.grafik-shirokij { grid-column: 1 / -1; }
+.grafik { min-width: 0; overflow: hidden; margin: 0; }
+.grafik figcaption { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.podpis-grafika { font-size: 12px; color: var(--mut); margin: -4px 0 8px; }   /* «в одном отзыве бывает несколько тем» */
+/* легенда: между пунктами 20 px, квадратик вплотную к своей надписи (5 px) - видно, какой цвет к какой надписи
+   относится; пункт не рвётся */
+.legenda { font-size: 12.5px; color: var(--mut); margin-bottom: 2px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.legenda .punkt { white-space: nowrap; }
+.legenda-poyasnenie { font-size: 12px; color: var(--mut); margin-bottom: 6px; }
+.kv { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 5px 0 0; vertical-align: -1px; }
+.kv:first-child { margin-left: 0; }
+/* оранжевый сливался бы с красным - «без ответа» серый (у оси), «отвечено» оранжевый (дальше от оси) */
+.kv-h { background: #2f9e5b; }
+.kv-p { background: #d9625a; }
+.kv-o { background: #c3ccd2; }            /* «Отвечено» - светло-серая (зелёный - только хорошие отзывы) */
+.kv-b { background: #9aa5ad; }
+/* «Закрыто без ответа» - тёмно-серая (цвет --mut кабинета) */
+.kv-z { background: #5f6b76; }
+svg .chast-h { fill: #2f9e5b; }
+svg .chast-p { fill: #d9625a; }
+svg .chast-o { fill: #c3ccd2; }
+svg .chast-b { fill: #9aa5ad; }
+svg .chast-z { fill: #5f6b76; }
+svg .os { stroke: var(--ink); stroke-width: 1; }
+svg.stolbiki { display: block; width: 100%; height: 220px; }
+.podpisi-nedel { display: flex; font-size: 11px; color: var(--mut); height: 16px; }
+.podpisi-nedel span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: visible; }
+
+.polosa-temy { margin-bottom: 8px; }
+.polosa-podpis { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.polosa-nazvanie { min-width: 0; overflow-wrap: anywhere; }
+.polosa-chislo { font-weight: 700; }
+svg.polosa-svg { display: block; width: 100%; height: 10px; }
+svg .polosa-fon { fill: var(--accbg); }
+svg .polosa-zalivka { fill: #d9625a; }
+svg .polosa-zalivka.zelenaya { fill: #2f9e5b; }      /* «За что хвалят» - зелёные полосы */
+svg .polosa-zalivka.seraya { fill: #9aa5ad; }        /* «Общие слова» - серая, не тема */
+.polosa-obshchie { margin-top: 14px; }
+/* вся строка темы (название, полоса, число) - одна ссылка на отзывы темы; цвет текста прежний */
+.polosa-ssylka { display: block; color: inherit; text-decoration: none; border-radius: 6px; padding: 3px 4px; margin: 0 -4px; }
+.polosa-ssylka:hover, .polosa-ssylka:focus-visible { background: var(--accbg); }
+.polosa-ssylka:hover .polosa-nazvanie, .polosa-ssylka:focus-visible .polosa-nazvanie { text-decoration: underline; }
+.plitka-chislo .chislo-ssylka { color: inherit; }
+
+
+/* «На что жалуются и почему уходят»: таблица тем; числа - ссылки на страницу-фильтр */
+.tablica-tem { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 6px; }
+.tablica-tem th, .tablica-tem td { border-bottom: 1px solid var(--line); padding: 11px 6px; text-align: right; vertical-align: top; }
+.tablica-tem th[scope="row"], .tablica-tem thead th:first-child { text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.tablica-tem thead th { font-size: 12.5px; color: var(--mut); font-weight: 600; }
+.chislo-ssylka { font-weight: 700; }
+.zhaloby .ushli-k-drugim { margin-top: 10px; }
+
+/* «Все отзывы клиники»: части и группы с числами, дата отзыва первой и крупно */
+.vse-chast { margin-bottom: 18px; }
+/* заголовки частей и групп - одного размера у обеих ролей; у управляющего они внутри summary, и правило «> h2» их не
+   задевает */
+.vse-chast h2 { font-size: 18px; margin: 10px 0 6px; }
+.vse-gruppa h3 { font-size: 15px; color: var(--mut); margin: 8px 0 6px; }
+.vse-otzyvy .stroka-upr .data { font-size: 15px; font-weight: 700; color: var(--ink); }
+/* у управляющего части и группы - выпадающие; заголовки обычными буквами */
+.vse-svernuto summary { text-transform: none; letter-spacing: 0; color: var(--ink); }
+.vse-svernuto summary h2, .vse-svernuto summary h3 { margin: 0; }
+.vse-svernuto details.vse-chast > .vse-gruppa { margin: 10px 14px; }
+.vse-svernuto .vse-stroki { padding: 8px 14px 4px; }
+/* плавающая панель выбора: внизу экрана, пока отмечена хоть одна галочка */
+.panel-vybora {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  background: var(--side); color: #fff; padding: 10px 24px; box-shadow: 0 -4px 16px rgba(31, 41, 51, .2);
+}
+.panel-vybora .b { margin: 0; }
+
+/* «Что хвалят» */
+.tema-pohvaly { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.tema-pohvaly .tema-nazvanie { flex: 1 1 auto; }
+.podzagolovok { font-size: 15px; margin: 14px 0 6px; }
+/* «Кого хвалят» / «Кого ругают»: человек - вложенный свёрнутый список */
+.lyudi .temy-cheloveka { font-size: 14px; margin: 4px 0 6px; }
+
+/* телефон (макет A): всё в одну колонку */
+@media (max-width: 820px) {
+  /* переключатель периода - одной строкой и на телефоне (stil.css делает .b во всю ширину - отменяем) */
+  .period { display: flex; width: 100%; }
+  .period .b { display: block; width: auto; margin: 0; text-align: center; padding: 9px 6px; }
+  .tema-stroka { flex-direction: column; align-items: stretch; }
+  .tema-nazvanie { flex-basis: auto; }
+  /* липкая полоса периода - компактная: подпись «Период:» прячется, кнопки на всю ширину одной строкой */
+  .lipkij-period { padding: 4px; gap: 0; }
+  /* на телефоне шапка закреплена (stil.css) - полоса периода липнет ПОД шапкой. Правило
+     stil.css с тем же отступом перебивалось бы «top: 8px» этого файла (он подключается позже) */
+  .lipkij-period { top: calc(var(--vysota-shapki, 104px) + 6px); }
+  .lipkij-period-podpis { display: none; }
+  .lipkij-period .period .b { min-width: 86px; padding: 8px 12px; min-height: 44px; }
+  /* графики «Обзора» - друг под другом («За что хвалят» над «На что жалуются») */
+  .grafiki { grid-template-columns: minmax(0, 1fr); }
+  .stroka-poiska .b { display: block; width: auto; }
+  .panel-vybora .b { display: inline-block; width: auto; }
+}
+
+/* ---------- телефон 360-430 px: всё есть, всё читается, логика та же; разметка одна с компьютером ---------- */
+@media (max-width: 600px) {
+  /* плитки статистики - по две в ряд */
+  .plitki { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .plitka-chislo { font-size: 24px; }
+  .plitka-nazvanie, .plitka-podpis { font-size: 14px; }
+  .blok { padding: 12px 12px 8px; }
+  .blok h2 { font-size: 19px; }
+  .stroka-perioda { font-size: 16px; }
+  .rabota-chisla p, .za-nedelyu .chisla p, .polosa-podpis, .legenda { font-size: 15px; }
+  .podpis-mut, .podpis-grafika, .legenda-poyasnenie { font-size: 14px; }
+  /* подписи недель под графиком - мельче, без наложения */
+  .podpisi-nedel { font-size: 11px; }
+  /* «На что жалуются и почему уходят»: строка темы сверху, под ней четыре числа в ряд с подписями (без прокрутки) */
+  .tablica-tem thead { display: none; }
+  .tablica-tem, .tablica-tem tbody { display: block; }
+  .tablica-tem tr {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px;
+    border-bottom: 1px solid var(--line); padding: 8px 0;
+  }
+  .tablica-tem th, .tablica-tem td { border-bottom: 0; padding: 2px 0; }
+  .tablica-tem th[scope="row"] { grid-column: 1 / -1; font-size: 15px; padding-bottom: 4px; }
+  .tablica-tem td { text-align: left; font-size: 16px; }
+  .tablica-tem td::before { content: attr(data-podpis); display: block; font-size: 12.5px; color: var(--mut); font-weight: 600; line-height: 1.25; }
+  .chislo-ssylka { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; }
+  /* «Все отзывы клиники»: даты в одну строку, «за всё время» - под ними справа; поиск во всю ширину с «Найти» */
+  .stroka-dat { flex-wrap: wrap; }
+  .stroka-dat input[type="date"] { flex: 1 1 0; font-size: 15px; padding: 9px 6px; min-height: 44px; }
+  .stroka-dat .ssylka-malaya { flex-basis: 100%; text-align: right; padding: 6px 0; }
+  .stroka-poiska input[type="search"] { min-height: 44px; font-size: 16px; }
+  /* плавающая панель «Выбрано: N» - во всю ширину внизу */
+  .panel-vybora { padding: 8px 12px; gap: 6px 10px; }
+  .panel-vybora .b { flex: 1 1 auto; min-height: 44px; }
+  /* «Сотрудники», вложенные списки: шапка в две строки при длинном имени */
+  summary.podspisok { font-size: 15px; min-height: 44px; }
+  /* квадратик галочки 44 px - под палец;
+     щелчок по строке открывает карточку, галочка - только в квадратике */
+  .galochka { padding-top: 4px; }
+  .galochka input { width: 44px; height: 44px; margin: 0; }
+}
+/* «Кого хвалят» — зелёная полоса слева (красная у «Кого ругают» — правило .chast.krasnaya выше); сотрудники в списке —
+   с отступом друг от друга, чтобы не упирались */
+.spisok-upr.chast.zelenaya summary.spisok-zagolovok { border-left: 5px solid #2f9e5b; border-radius: 10px 0 0 10px; }
+.lyudi details.chelovek + details.chelovek { margin-top: 8px; }
+/* «На что жалуются…» и «Чего не хватает» — темы чуть разнесены по вертикали, как сотрудники */
+.nehvatka .body > details + details, .zhaloby .ushli-k-drugim { margin-top: 8px; }
+/* подпись «Выполнено важное за неделю» относится ко всему списку — отступ от первого отзыва */
+#spisok-vypolneno .body > .podpis-mut { margin-bottom: 14px; }
+/* плитки «За неделю» администратора - число-ссылка крупно, цвет числа как у плиток управляющего */
+.za-nedelyu .plitka-chislo a { color: inherit; }
+@media (max-width: 600px) { .za-nedelyu .plitki { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- главная управляющего: дашборд наверху, рабочая часть ниже ---------- */
+/* строка ссылок на части «Требует вашего внимания»: кнопки-ссылки с числом; красные - срочное; ноль - серым, не ссылка */
+.ssylki-razdelov {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px;
+}
+/* подпись - строкой над кнопками: на 960 px все пять кнопок встают в один ряд */
+.ssylki-podpis { flex-basis: 100%; font-size: 14px; font-weight: 600; color: var(--mut); }
+.ssylka-razdela {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+  border: 1.5px solid var(--side); border-radius: 9px; background: #fff; color: var(--side);
+  font-size: 14.5px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+a.ssylka-razdela:hover, a.ssylka-razdela:focus-visible { background: #e7f1f0; }
+.ssylka-chislo { font-weight: 800; }
+.ssylka-razdela.krasnaya { border-color: #d92c2c; color: #b42020; background: #fdecec; }
+a.ssylka-razdela.krasnaya:hover { background: #f9d9d9; }
+.ssylka-razdela.nol { border: 1.5px dashed #c9d1d6; color: #8a959e; background: transparent; }
+/* «Выполнено за неделю»: последним пунктом, серой ссылкой - сделанное, не срочное */
+.ssylka-razdela.seraya { border-color: #9aa5ad; color: #5f6b73; }
+a.ssylka-razdela.seraya:hover, a.ssylka-razdela.seraya:focus-visible { background: #eef1f3; }
+/* «Жалобы» - после черты, отдельно от частей «Требует вашего внимания» */
+.ssylki-razdelitel { color: #c9d1d6; font-size: 20px; padding: 0 2px; }
+/* черта и ссылка за ней переносятся вместе - черта не остаётся в конце строки */
+.ssylki-para { display: inline-flex; align-items: center; gap: inherit; }
+/* кнопки периода и переключатель «Только мои ответы» во «Всех отзывах» (светлый фон: тёмный текст) */
+.period-vse { margin: 0 0 10px; }
+/* пять кнопок: ширина - по надписи (равные доли обрезали «Всё время») */
+.period-vse .b { flex: 1 1 auto; }
+.tolko-moi { color: var(--ink, #1f2a30); margin: 8px 0; }
+.tolko-moi .polzunok { background: #c9d1d6; }
+.predel-staryh { margin-left: 6px; }
+
+/* кнопки главной - как в карточке: одна форма; главные тёмные, второстепенные белые с тёмной рамкой */
+.glavnaya-upr .ryad-knopok .b {
+  border-color: var(--side); color: var(--side); background: #fff; min-height: 42px; margin: 0;
+}
+.glavnaya-upr .ryad-knopok .b:hover { background: #e7f1f0; }
+.glavnaya-upr .lipkij-period .period .b.main { background: var(--side); border-color: var(--side); color: #fff; }
+
+/* стрелка сворачиваемых блоков - слева вплотную к названию, ▸ свёрнуто, ▾ открыто; нажимается вся строка (как в
+   карточке) */
+.glavnaya-upr details > summary { justify-content: flex-start; gap: 8px; }
+.glavnaya-upr details > summary::after { content: none; }
+.glavnaya-upr details > summary::before {
+  content: "▸"; flex: none; width: 14px; font-size: 16px; line-height: 1; color: var(--side);
+}
+.glavnaya-upr details[open] > summary::before { content: "▾"; }
+/* число и подпись периода - сразу за названием (стрелка справа больше не толкает их) */
+.glavnaya-upr summary.podspisok { gap: 4px 8px; }
+
+/* переход по ссылке к части - часть не прячется под липкой полосой периода */
+.glavnaya-upr .spisok-upr { scroll-margin-top: 72px; }
+@media (max-width: 820px) {
+  .glavnaya-upr .spisok-upr { scroll-margin-top: calc(var(--vysota-shapki, 104px) + 64px); }
+}
+@media (max-width: 600px) {
+  .ssylki-razdelov { gap: 6px; }
+  .ssylki-podpis { font-size: 15px; }
+  /* на телефоне кнопки переносятся: черта и двоеточие повисают в начале и конце строк - прячем */
+  .ssylki-razdelitel, .ssylki-dvoetochie { display: none; }
+  .ssylka-razdela { min-height: 44px; font-size: 15px; padding: 8px 12px; }
+  .glavnaya-upr .ryad-knopok .b { min-height: 44px; }
+}
+/* «· 30 дней» в заголовке списка на телефоне не рвётся на две строки */
+.glavnaya-upr .za-period, .glavnaya-upr .v-skobkah { white-space: nowrap; }
+
+/* строки для сведения под подписью «Ответить» (вне её свёрнутой части): серые, нажатие раскрывает список отзывов */
+.svedeniya-pod { margin: 6px 0 0 14px; }
+details.svedeniya { margin: 2px 0 6px; }
+details.svedeniya > summary { cursor: pointer; list-style: revert; }
+/* строка «Нужна срочная помощь у администратора: N» - обычными буквами, как соседние части
+   (общее правило details summary в stil.css - заглавные) */
+details.svedeniya > summary.podpis-mut {
+  text-transform: none; letter-spacing: 0; font-size: 14.5px; font-weight: 600; color: var(--mut);
+}
+details.svedeniya > .body { margin-top: 4px; }

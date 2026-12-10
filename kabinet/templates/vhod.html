@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block polosa %}{% endblock %}
+{% block content %}
+<div class="wrap wrap-vhod">
+  <div class="darkband">
+    <div class="lbl">Вход</div>
+    <h1>Кабинет «Отзывы»</h1>
+  </div>
+  <div class="telo">
+    {% if oshibka %}<p class="oshibka" role="alert">{{ oshibka }}</p>{% endif %}
+    {% if not zakryt %}
+    <form method="post" action="/vhod" class="forma-vhoda">
+      {# демо Test Clinic: одна клиника - выбора клиники нет, только роль и пароль; выбор клиники остаётся, если в базе
+         их несколько #}
+      {% if kliniki|length == 1 %}
+      <p class="klinika-vhoda">{{ kliniki[0].nazvanie }}</p>
+      {% else %}
+      <label for="klinika_id">Клиника</label>
+      <select name="klinika_id" id="klinika_id" class="ot" required>
+        {% for k in kliniki %}
+        <option value="{{ k.id }}"{% if vybrana == k.id %} selected{% endif %}>{{ k.nazvanie }}{% if k.gorod %} ({{ k.gorod }}){% endif %}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+      <label for="login">Роль</label>
+      <select name="login" id="login" class="ot" required>
+        {% for kod, nazvanie in roli %}
+        <option value="{{ kod }}"{% if login == kod %} selected{% endif %}>{{ nazvanie }}</option>
+        {% endfor %}
+      </select>
+      <label for="parol">Пароль</label>
+      <input type="password" name="parol" id="parol" class="ot" autocomplete="current-password" required>
+      <button type="submit" class="b main">Войти</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

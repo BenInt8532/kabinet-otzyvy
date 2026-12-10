@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% block title %}Отзыв №{{ k.id }}{% endblock %}
+{% block content %}
+{# «← Назад» - туда, откуда открыли карточку (marshruty_kartochka.ssylka_nazad), без
+   источника - на главную. Широкий экран - слева от карточки на уровне заголовка, закреплена при прокрутке; узкий - над
+   карточкой слева #}
+<div class="kartochka-ramka">
+<a class="nazad-k" href="{{ k.nazad }}">← Назад</a>
+{# Раскладка карточки. На компьютере - две колонки:
+   слева отзыв на тёмном фоне (выделяется, липкий при прокрутке): текст, «Автор изменил отзыв» (было / стало), ответ
+   клиники на площадке, переключатель «Пациент вышел на связь»; справа работа: «Что сделать» -> «Рекомендации к ответу»
+   (свёрнуты) -> вариант ответа [Открыть на площадке] [Опубликовал] -> [Закрыть без ответа] [Передать управляющему] ->
+   блок управляющего -> заметки. На узком экране - одна колонка, отзыв сверху. Карточка одна на обе роли. #}
+<article class="wrap kartochka">
+  <div class="darkband">
+    {# роль видна в верхней полосе, не в заголовке («Отзыв · управляющий» читалось бы как «отзыв об управляющем») #}
+    <div class="lbl">Отзыв</div>
+    <h1>{{ k.tema }}</h1>
+    {# значок площадки - ссылка туда же, куда «Открыть на площадке» (в демо - страница-заглушка) #}
+    <a class="tag tag-ploshchadka" href="{{ k.knopka_ploshchadki.href }}" target="_blank" rel="noopener noreferrer">{{ k.ploshchadka }}</a>
+    {# пустые звёзды - та же ★, полупрозрачная; звёзды крупнее; «N из 5» остаётся #}
+    {% if k.zvezdy %}<span class="tag tag-zvezdy"><span class="zv" aria-hidden="true"><span class="zv-polnye">{{ k.zvezdy.polnye }}</span><span class="zv-pustye">{{ k.zvezdy.pustye }}</span></span> {{ k.zvezdy.chislo }} из 5</span>{% else %}<span class="tag">{{ k.zvezdy_polnye }}</span>{% endif %}
+    {# не больше трёх меток - вид, срочность (без даты: срок только в «Что сделать»), «автор вернулся». «Плохой отзыв» /
+       «Хороший отзыв»; прочие - серой меткой #}
+    {% if k.vid == 'horoshij' %}<span class="prio metka-horoshij">Хороший отзыв</span>{% elif k.vid == 'plohoj' %}<span class="prio metka-plohoj">Плохой отзыв</span>{% else %}<span class="prio s1-ser metka-prochij">{{ k.vid_tekst }}</span>{% endif %}
+    {% if k.metka_srochnosti %}<span class="prio {{ k.metka_srochnosti.klass }}">{{ k.metka_srochnosti.tekst }}</span>{% endif %}
+    {# «Автор изменил отзыв · 4★ → 2★» - нажатие раскрывает «было / стало» под текстом отзыва #}
+    {% if k.metka_snova %}{% if k.metka_snova.yakor %}<a class="prio {{ k.metka_snova.klass }} metka-snova" href="#{{ k.metka_snova.yakor }}" data-otkryt="{{ k.metka_snova.yakor }}">{{ k.metka_snova.tekst }}</a>{% else %}<span class="prio {{ k.metka_snova.klass }} metka-snova">{{ k.metka_snova.tekst }}</span>{% endif %}{% endif %}
+  </div>
+
+  <div class="kartochka-kolonki">
+    {# ================= слева: отзыв (тёмный фон) ================= #}
+    <aside class="kolonka-otzyv">
+      <section class="blok-otzyv">
+        {# заголовок «Отзыв о стоматологической клинике:» (без названия клиники), текст - в кавычках #}
+        {# на телефоне - просто «Отзыв» #}
+        <h2><span class="zag-shirokij">Отзыв о стоматологической клинике:</span><span class="zag-telefon">Отзыв</span></h2>
+        <div class="pt {{ 'otzyv-horoshij' if k.horoshij else 'otzyv-plohoj' }}">{# полоса слева - красная у плохого,
+           зелёная у хорошего #}
+          {# автор, дата, площадка - здесь, под текстом отзыва #}
+          <div class="meta">{% if k.avtor %}<span class="avtor">автор: {{ k.avtor }}</span> · {% endif %}{{ k.data }} · {{ k.ploshchadka }}</div>
+          <p class="polnyj-tekst tekst-otzyva">«{{ (k.tekst or "")|trim }}»</p>
+          {# казахский отзыв: оригинал выше, перевод под ним #}
+          {% if k.perevod %}<div class="perevod-otzyva" data-perevod>
+            <p class="perevod-zagolovok">Перевод на русский:</p>
+            <p class="polnyj-tekst perevod-tekst">{{ k.perevod }}</p>
+          </div>{% endif %}
+        </div>
+        {# метки сверх трёх в шапке - строкой здесь #}
+        {% if k.ne_razobran or k.nepodtverzhden %}<p class="metki-otzyva">
+          {% if k.ne_razobran %}<span class="prio s1-ser">ИИ не обработал</span>{% endif %}
+          {% if k.nepodtverzhden %}<span class="prio s1-ser metka-nepodtverzhden">Неподтверждённый на 2ГИС</span>{% endif %}
+        </p>{% endif %}
+        {% if k.pometki %}
+        <ul class="pometki-otzyva">
+          {% for p in k.pometki %}<li>{{ p }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if k.izmenenie %}
+        {# «было / стало» открывается нажатием на метку «Автор изменил отзыв». Только последняя правка; оценка - строкой
+           таблицы «Было / Стало», текст - «было» над «стало» (длинный текст в два столбца не читается) #}
+        <details class="izmenenie-otzyva izmenenie-{{ k.izmenenie.vid }}" id="izmenenie">
+          <summary>Автор изменил отзыв</summary>
+          <div class="body">
+            <table class="bylo-stalo">
+              <thead><tr><th></th><th>Было ({{ k.izmenenie.bylo_data }})</th><th>Стало ({{ k.izmenenie.stalo_data }})</th></tr></thead>
+              <tbody><tr><th>Оценка</th><td class="bylo-ocenka">{{ k.izmenenie.bylo_ocenka }}</td><td class="stalo-ocenka">{{ k.izmenenie.stalo_ocenka }}</td></tr></tbody>
+            </table>
+            <p class="bylo-stalo-tekst-zagolovok">Текст</p>
+            <div class="bylo"><p class="podpis-bs">Было ({{ k.izmenenie.bylo_data }})</p><p class="polnyj-tekst">«{{ k.izmenenie.bylo_tekst|trim }}»</p></div>
+            <div class="stalo"><p class="podpis-bs">Стало ({{ k.izmenenie.stalo_data }})</p><p class="polnyj-tekst">«{{ (k.tekst or "")|trim }}»</p></div>
+            {% if k.izmenenie.podskazka %}<p class="podskazka-ploshchadki">{{ k.izmenenie.podskazka }}</p>{% endif %}
+          </div>
+        </details>
+        {% endif %}
+        {# комментарии 2ГИС: ветка под отзывом; автор дописал после ответа клиники - задача снова открыта, ветка
+           раскрыта #}
+        {% if k.vetka_kommentariev %}
+        <details class="vetka-kommentariev" id="kommentarii"{% if k.avtor_dopisal %} open{% endif %}><summary>Комментарии под отзывом на 2ГИС ({{ k.vetka_kommentariev|length }})</summary>
+          <div class="body">
+          {% for km in k.vetka_kommentariev %}
+          <p class="podpis-mut">{{ km.kto }}{% if km.avtor and not km.klinika %} ({{ km.avtor }}){% endif %}{% if km.oficialnyj %}, официальный ответ{% endif %}{% if km.data %} · {{ km.data }}{% endif %}</p>
+          <div class="quote polnyj-tekst">{{ km.tekst }}</div>
+          {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+        {# новый отзыв того же автора - отдельный отзыв, не «было → стало»; ссылка на прошлый #}
+        {% if k.proshlyj_otzyv %}<p class="podpis-mut proshlyj-otzyv" id="proshlyj-otzyv">У автора есть прошлый отзыв об этой клинике: <a href="/otzyv/{{ k.proshlyj_otzyv.id }}">{{ k.proshlyj_otzyv.data }}{% if k.proshlyj_otzyv.zvezdy %} {{ k.proshlyj_otzyv.zvezdy }}{% endif %}</a></p>{% endif %}
+      </section>
+
+      {# ---------- ответ клиники на площадке ---------- #}
+      {% if k.otvet_ploshchadki or k.istoriya_pl or k.udalen or k.net_na_ploshchadke %}
+      <section class="blok-otvet-ploshchadki">
+        {% if k.udalen %}<p class="preduprezhdenie krasnoe otzyv-udalen"><strong>Отзыв удалён с площадки ({{ k.udalen }})</strong></p>{% endif %}
+        {% if k.net_na_ploshchadke %}<p class="preduprezhdenie krasnoe net-na-ploshchadke"><strong>На площадке ответа нет ({{ k.net_na_ploshchadke }})</strong></p>{% endif %}
+        {% if k.otvet_ploshchadki %}
+        {# ответ клиники, уже стоящий на площадке, виден всегда #}
+        <div class="otvet-ploshchadki">
+          {# у открытой задачи ответ на площадке - прежний (черновик нового ответа виден справа сразу) #}
+          <h4>{% if k.otvet_ploshchadki.prezhnij %}Прежний ответ{% else %}Ответ клиники на площадке{% endif %} ({{ k.otvet_ploshchadki.data }})</h4>
+          <div class="quote polnyj-tekst">{{ k.otvet_ploshchadki.tekst }}</div>
+          {% if k.otvet_ploshchadki.obrezan %}<p class="podpis-mut">Обрезан площадкой: виден не весь текст ответа.</p>{% endif %}
+        </div>
+        {% endif %}
+        {# прежние ответы клиники на площадке не стираются #}
+        {% if k.istoriya_pl %}
+        <details class="istoriya-pl"><summary>Прежние ответы клиники на площадке ({{ k.istoriya_pl|length }})</summary>
+          <div class="body">
+          {% for h in k.istoriya_pl %}<p class="podpis-mut">Ответ{% if h.data %} от {{ h.data }}{% endif %} — {{ h.pometka }}</p>
+          <div class="quote polnyj-tekst">{{ h.tekst }}</div>{% endfor %}
+          </div>
+        </details>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {# ---------- «Пациент вышел на связь» ---------- #}
+      {% if k.pokazat_obratilsya %}
+      {# Переключатель (вкл-выкл) - факт
+         связи (zadachi.obratilsya, по нему считает статистика); с чем пациент вышел на связь - текстом, он уходит
+         строкой в «Заметки» (marshruty_kartochka.obratilsya).
+         Поле и «Сохранить» видны при включённом переключателе (CSS :has, без JS). Выключение сохранённой отметки сразу
+         не отправляется - видны подсказка и «Сохранить», отметка снимается только по кнопке #}
+      <section class="svyaz-blok" id="obratilsya">
+        {% if k.itog_sohranen %}<p class="soobshchenie" role="status">Сохранено</p>{% endif %}
+        <form method="post" action="/otzyv/{{ k.id }}/obratilsya" class="forma-svyaz{% if k.obratilsya == 'da' %} svyaz-otmechena{% endif %}">
+          <label class="pereklyuchatel">
+            <input type="checkbox" role="switch" name="obratilsya" value="da" data-svyaz{% if k.obratilsya == 'da' %} checked{% endif %}>
+            <span class="polzunok" aria-hidden="true"></span>
+            <span class="pereklyuchatel-tekst">Пациент вышел на связь</span>
+          </label>
+          {% if k.obratilsya == 'da' and k.obratilsya_kogda %}<p class="svyaz-kogda">Отмечено {{ k.obratilsya_kogda }}</p>{% endif %}
+          <div class="svyaz-podrobno">
+            {# итог связи - словами в этом же поле, кружков «Итог, если уже известен» нет #}
+            <label for="svyaz-tekst">С чем вышел на связь, что сказал, чем закончилось</label>
+            <textarea class="ot" id="svyaz-tekst" name="itog" rows="3" maxlength="1000" placeholder="Запишется в заметки отзыва с датой"></textarea>
+            <button type="submit" class="b main">Сохранить</button>
+          </div>
+          <p class="svyaz-snyat-podskazka">Нажмите «Сохранить», чтобы снять отметку</p>
+          <button type="submit" class="b main svyaz-snyat">Сохранить</button>
+        </form>
+        {% if k.svyaz_staryj_tekst %}<p class="svyaz-staryj">Записано раньше: {{ k.svyaz_staryj_tekst }}</p>{% endif %}
+        {% if k.zadacha_obratilsya %}<p class="svyaz-podskazka">{{ k.zadacha_obratilsya }}</p>{% endif %}
+      </section>
+      {% endif %}
+    </aside>
+
+    {# ================= справа: работа с отзывом ================= #}
+    <div class="kolonka-rabota">
+      <div class="blok goal">
+        <h4>Что сделать</h4>
+        <div class="t">{% if not k.bez_roli %}{{ k.komu_tekst|capitalize }}: {% endif %}{{ k.sroki_tekst }}</div>
+        {# срочная помощь - дело администратора, видно сразу, а не в свёрнутых рекомендациях #}
+        {% for p in k.srochnye %}<div class="t t-dop srochno">{{ p[:1]|upper }}{{ p[1:] }}</div>{% endfor %}
+        {# «вышел ли пациент на связь» - только там, где есть переключатель (плохие и опасные) #}
+        {% if k.tolko_chtenie %}<div class="t t-dop tolko-chtenie">{% if k.pokazat_obratilsya %}Отзыв ведёт управляющий — только просмотр. Можно отметить, вышел ли пациент на связь, и добавить заметку.{% else %}Отзыв ведёт управляющий — только просмотр. Можно добавить заметку.{% endif %}</div>{% endif %}
+        {% if k.pochemu_u_vas %}<div class="t t-dop pochemu-u-vas">Задача у вас: {{ k.pochemu_u_vas|join(", ") }}</div>{% endif %}
+        {% if k.zadacha_tekst %}<div class="t t-dop">{{ k.zadacha_tekst }}</div>{% endif %}
+        {# действия - здесь (у опасных - юрист, у всех - «Разобраться: <подсказка темы>»); в «Рекомендациях к ответу» -
+           только правила текста #}
+        {% if k.yurist %}<div class="t t-dop yurist">{{ k.yurist }}</div>{% endif %}
+        {% if k.podskazka_dejstviya %}<div class="t t-dop razobratsya">Разобраться: {{ k.podskazka_dejstviya[:1]|lower }}{{ k.podskazka_dejstviya[1:] }}</div>{% endif %}
+        {% if k.peredana %}
+        {# после «управляющему:» ждали бы имя, а не роль того, кто передал #}
+        <div class="peredano">
+          <strong>{{ k.peredal|capitalize }} передал управляющему</strong>{% if k.peredano_kogda %} {{ k.peredano_kogda }}{% endif %}.
+          Комментарий: {% if k.peredano_kommentarij %}«{{ k.peredano_kommentarij }}»{% else %}нет{% endif %}
+        </div>
+        {% elif k.peredal == 'управляющий' and k.komu == 'administrator' and k.status in ('otkryta', 'korotkij_opublikovan') %}
+        {# k.komu - после «Открыть снова» задача у самого управляющего: «передал администратору» не пишется #}
+        {# не «Передан администратору: управляющий» - после «администратору:» ждали бы имя #}
+        <div class="peredano">
+          <strong>{{ k.peredal|capitalize }} передал администратору</strong>{% if k.peredano_kogda %} {{ k.peredano_kogda }}{% endif %}.
+          Комментарий: {% if k.peredano_kommentarij %}«{{ k.peredano_kommentarij }}»{% else %}нет{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {# ---------- рекомендации к ответу: свёрнуты, прямо над вариантом ответа ---------- #}
+      {# сначала что писать, потом что не писать #}
+      <details class="rekomendacii" id="rekomendacii">
+        <summary>Рекомендации к ответу</summary>
+        <div class="body">
+          <div class="razdel chto-pisat">
+            <h4>Что писать</h4>
+            {# правила - тема, акцент разбора, общие правила по пути отзыва; образца нет.
+               Сюда же бывшее «Что важно» - без служебных пометок #}
+            <ul class="chto-pisat-pravila">
+              {% for t in k.temy %}<li>Тема: {{ t }}</li>
+              {% endfor %}
+              {% for t in k.sovety_horoshim %}<li>{{ t }}</li>
+              {% endfor %}
+              {% for t in k.pravila_otveta %}<li>{{ t }}</li>
+              {% endfor %}
+            </ul>
+            {% if k.podskazka or k.sut_drugoe or k.redaktor_ubral %}
+            <ul class="chto-vazhno">
+              {% if k.podskazka %}<li>{{ k.podskazka }}</li>{% endif %}
+              {% if k.sut_drugoe %}<li>{{ k.sut_drugoe }}</li>{% endif %}
+              {% if k.redaktor_ubral %}<li>Из черновика автоматически убрано: {{ k.redaktor_ubral }}</li>{% endif %}
+            </ul>
+            {% endif %}
+          </div>
+          <div class="razdel chego-ne-pisat">
+            <h4>Чего не писать</h4>
+            <ul class="no">
+              {% for t in k.chego_ne_pisat %}<li>{{ t }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      {# ---------- вариант ответа (черновик), сразу под ним главные кнопки ---------- #}
+      <section class="blok chernovik-blok">
+        <h4>Вариант ответа</h4>
+        {# над черновиками «Короткий ответ» / «Полный ответ» #}
+        <p class="etap-otveta">{{ k.etap }}</p>
+        {# опубликованным считается ответ на площадке; наш текст - по нажатию #}
+        {% if k.zakryto_bez_otveta %}
+        <p class="ot-ne-nuzhen"><strong>{{ k.zakryto_bez_otveta }}</strong></p>
+        {% elif k.publikaciya and k.publikaciya.sost == 'zhdem' %}
+        <p class="otpravlen-zhdem"><strong>Отправлен, ждём на площадке</strong></p>
+        <div class="quote polnyj-tekst">{{ k.publikaciya.otpravlen }}</div>
+        {% elif k.publikaciya %}
+        <p class="podpis-mut">Опубликован ответ клиники на площадке — он в блоке отзыва.</p>
+        {% if k.publikaciya.variant %}
+        <details class="variant-modulya"><summary>Предложенный ответ — показать</summary>
+          <div class="body">
+          <div class="quote polnyj-tekst">{{ k.publikaciya.variant }}</div>
+          {% if k.publikaciya.chernovik %}<p class="podpis-mut">Предложенный ответ до правки:</p><div class="quote polnyj-tekst">{{ k.publikaciya.chernovik }}</div>{% endif %}
+          </div>
+        </details>
+        {% endif %}
+        {% elif k.otvet_ne_nuzhen %}
+        <p class="ot-ne-nuzhen"><strong>Ответ не нужен.</strong>{% if k.zadacha_tekst %} {{ k.zadacha_tekst }}{% endif %}</p>
+        {% elif k.chernovik %}
+        {% if k.ne_razobran %}
+        <p class="preduprezhdenie">Автоматический разбор не сработал — черновик собран без него, проверьте перед публикацией.</p>
+        {% endif %}
+        {% if k.mozhno_pravit %}
+        <form method="post" action="/otzyv/{{ k.id }}/izmenit" class="forma-chernovika">
+          <textarea class="ot chernovik" name="tekst" rows="10" maxlength="4000" required readonly data-chernovik>
+{{ k.chernovik }}</textarea>
+          <div class="ryad-knopok-k">
+            <button type="button" class="b" data-kopirovat>Скопировать</button>
+            <button type="button" class="b" data-izmenit>Изменить</button>
+            <button type="submit" class="b main" data-sohranit hidden>Сохранить</button>
+          </div>
+        </form>
+        {# правка не сохранена, а нажато «Опубликовал» - публикация останавливается (kabinet.js);
+           предупреждение - красным #}
+        <p class="preduprezhdenie krasnoe" data-ne-sohraneno role="alert" hidden>Ответ изменён, но не сохранён. Нажмите «Сохранить», потом «Опубликовал» — иначе на площадке и в кабинете окажутся разные тексты.</p>
+        {% else %}
+        <textarea class="ot chernovik" rows="10" readonly data-chernovik>
+{{ k.chernovik }}</textarea>
+        <div class="ryad-knopok-k"><button type="button" class="b" data-kopirovat>Скопировать</button></div>
+        {% endif %}
+        {# нарушения проверки черновика - красным под черновиком, только если есть #}
+        {% if k.narusheniya %}
+        <div class="narusheniya-chernovika">
+          <ul>
+            {% for n in k.narusheniya %}<li>{{ n }}</li>{% endfor %}
+          </ul>
+          {% if k.frazy_pravil %}<p class="frazy-pravil">Фразы: {{ k.frazy_pravil }}</p>{% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        {% if k.ne_razobran %}
+        <p class="preduprezhdenie">Автоматический разбор не сработал, черновика нет — прочитайте отзыв и ответьте сами.</p>
+        {% else %}
+        <p>Черновика ответа нет.</p>
+        {% endif %}
+        {% endif %}
+
+        {% if k.polnyj_otvet %}
+        <details class="polnyj-otvet">
+          <summary>Полный ответ</summary>
+          <div class="body"><div class="quote polnyj-tekst">{{ k.polnyj_otvet }}</div></div>
+        </details>
+        {% endif %}
+
+        {# ---------- главные действия: «Открыть на площадке» и «Опубликовал» - рядом, одного вида ---------- #}
+        <div class="dejstviya glavnye">
+          <div class="ryad-knopok-k">
+            {# кнопка всегда рабочая; демо-клиника и отзыв без ссылки - страница кабинета /otzyv/{id}/ploshchadka #}
+            <a class="b main" href="{{ k.knopka_ploshchadki.href }}" target="_blank" rel="noopener noreferrer" data-ploshchadka>Открыть на площадке</a>
+            {% if k.mozhno_dejstvovat %}
+            <form method="post" action="/otzyv/{{ k.id }}/opublikoval" class="forma-dejstvie">
+              {# статус на момент показа страницы: повторная отправка той же формы ничего не меняет #}
+              <input type="hidden" name="status_bylo" value="{{ k.status }}">
+              <button type="submit" class="b main">{{ k.opublikoval_tekst }}</button>
+            </form>
+            {% endif %}
+            {% if sessiya.rol == 'upravlyayushchij' %}{% with chast = 'opublikoval' %}{% include "_kartochka_upravlenie.html" %}{% endwith %}{% endif %}
+          </div>
+          {% if k.knopka_ploshchadki.podskazka %}<p class="podskazka-ploshchadki">Открыть на площадке: {{ k.knopka_ploshchadki.podskazka }}</p>{% endif %}
+          {% if sessiya.rol == 'upravlyayushchij' %}{% with chast = 'podskazka' %}{% include "_kartochka_upravlenie.html" %}{% endwith %}{% endif %}
+          {# как дать полный ответ после короткого - по площадке #}
+          {% if k.podskazka_vtorogo_etapa %}<p class="podskazka-ploshchadki podskazka-vtorogo-etapa"><strong>{{ k.podskazka_vtorogo_etapa }}</strong></p>{% endif %}
+        </div>
+      </section>
+
+      {# ---------- второстепенные действия: белые с тёмной рамкой, того же размера ---------- #}
+      {% if k.bez_otveta_prichina or k.mozhno_dejstvovat or sessiya.rol == 'upravlyayushchij' %}
+      <section class="dejstviya vtorostepennye">
+        <div class="ryad-knopok-k">
+          {# «Закрыть без ответа» - только в трёх случаях, причину кабинет
+             пишет сам (marshruty_kartochka.prichina_bez_otveta) #}
+          {% if k.bez_otveta_prichina %}
+          <form method="post" action="/otzyv/{{ k.id }}/otvet-ne-nuzhen" class="forma-dejstvie forma-zakryt-bez-otveta">
+            <button type="submit" class="b">Закрыть без ответа</button>
+          </form>
+          {% endif %}
+          {% if k.mozhno_dejstvovat %}
+          <details class="peredat-upr-forma knopka-raskryt">
+            <summary class="b">Передать управляющему</summary>
+            <div class="body">
+              <form method="post" action="/otzyv/{{ k.id }}/peredat">
+                {# подпись над полем, как у «Передать администратору» управляющего #}
+                <label for="peredat-upr-kommentarij">Почему передаёте управляющему</label>
+                <textarea class="ot" id="peredat-upr-kommentarij" name="kommentarij" rows="3" maxlength="1000" required></textarea>
+                <button type="submit" class="b main">Передать</button>
+              </form>
+            </div>
+          </details>
+          {% endif %}
+          {% if sessiya.rol == 'upravlyayushchij' %}{% with chast = 'peredat' %}{% include "_kartochka_upravlenie.html" %}{% endwith %}{% endif %}
+        </div>
+        {% if k.bez_otveta_prichina %}<p class="podskazka-ploshchadki">Причина запишется сама: {{ k.bez_otveta_prichina }}</p>{% endif %}
+      </section>
+      {% endif %}
+
+      {# ---------- только у управляющего: «Проверьте», «Пациент вышел на связь» и одна кнопка «Просмотрено» ---------- #}
+      {% if sessiya.rol == 'upravlyayushchij' %}{% with chast = 'ostalnoe' %}{% include "_kartochka_upravlenie.html" %}{% endwith %}{% endif %}
+
+      {# ---------- заметки - внизу правой колонки: отзыв слева остаётся перед глазами ---------- #}
+      <details open class="zametki" id="zametki">
+        <summary>Заметки (не публикуются)</summary>
+        <div class="body">
+          {% for z in k.zametki %}
+          <div class="zametka">
+            <div class="meta">{{ z.kto }}{% if z.kogda %}, {{ z.kogda }}{% endif %}{% if z.peredacha %} — {{ z.peredacha }}{% endif %}</div>
+            <p class="polnyj-tekst">{{ z.tekst }}</p>
+          </div>
+          {% else %}
+          <p class="podpis-mut">Заметок пока нет.</p>
+          {% endfor %}
+          <form method="post" action="/otzyv/{{ k.id }}/zametka" class="forma-zametki">
+            <label for="zametka-tekst">Что известно: кто это, когда был у нас, что по проблеме</label>
+            <textarea class="ot" id="zametka-tekst" name="tekst" rows="3" maxlength="{{ k.maks_zametki }}" required></textarea>
+            <button type="submit" class="b main">Добавить заметку</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </div>
+</article>
+</div>
+{% endblock %}

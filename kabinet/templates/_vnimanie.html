@@ -1,0 +1,138 @@
+{% from "_metki.html" import stroka, ssylka, zagolovok, chislo, perevod with context %}
+{# «Требует вашего внимания»: части - свёрнутые details во вложенных section
+   с id spisok-<часть> (тесты берут часть по id до её </section>) #}
+<section class="spisok-upr vnimanie{% if s.krasnye %} srochnyj{% endif %}" id="spisok-{{ s.kod }}">
+  {# раскрыт, если не пусто; части внутри свёрнуты. Строки «Удалено с площадки за 7 дней»
+     здесь нет - число в статистике и свёрнутый список «Удалённые с площадки» внизу страницы #}
+  <details{% if s.otkryt %} open{% endif %}>
+    {{ zagolovok(s) }}
+    <div class="body">
+      {# пустые части блока не показываются; строка ссылок
+         наверху показывает все части, нули - серым. Пусто всё - одна строка «Сейчас ничего не требует вашего внимания» #}
+      {% set est_razobrat = s.razobrat.chislo or s.razobrat.razobrannye or s.razobrat.povtory %}
+      {% if not (s.otvetit.chislo or s.otvetit.svedeniya or s.idet_razbor.chislo or est_razobrat
+                 or s.prosrocheno.chislo or s.svyaz.chislo) %}
+      <p>{{ s.otvetit.pusto }}</p>
+      {% endif %}
+      {# цвет рамки частей постоянный - «Ответить» и «Просрочено» красные, «Проверить» серая, «связь» синяя #}
+      {% if s.otvetit.chislo or s.otvetit.svedeniya %}
+      <section class="spisok-upr chast krasnaya" id="spisok-otvetit">
+        {% if s.otvetit.chislo %}
+        <details>
+          {{ zagolovok(s.otvetit) }}
+          <div class="body">
+            {# из чего сложено число части: пять частей, каждый отзыв - один раз #}
+            {% if s.otvetit.razbivka %}<p class="podpis-mut razbivka">{{ s.otvetit.razbivka }}</p>{% endif %}
+            {% for r in s.otvetit.stroki %}
+            {{ stroka(r) }}
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+        {# строки для сведения (серые, только при N > 0): вне свёрнутой «Ответить», видны всегда; ход у администратора,
+           в число «Ответить» не входят; нажатие раскрывает список. Строки списка - с классом svedeniya #}
+        {% if s.otvetit.svedeniya %}
+        <div class="svedeniya-pod">
+          {% for sv in s.otvetit.svedeniya %}
+          <details class="svedeniya" id="svedeniya-{{ sv.kod }}">
+            <summary class="podpis-mut">{{ sv.tekst }}</summary>
+            <div class="body">
+              {% for r in sv.stroki %}{{ ssylka(r, "svedeniya") }}{% endfor %}
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+      {% endif %}
+      {# свои задачи с опубликованным коротким ответом - «Идёт разбор — нужен полный ответ», без срока #}
+      {% if s.idet_razbor.chislo %}
+      <section class="spisok-upr chast idet-razbor seraya" id="spisok-idet-razbor">{# серая полоса сбоку #}
+        <details>
+          {{ zagolovok(s.idet_razbor) }}
+          <div class="body">
+            <p class="podpis-mut">Короткий ответ опубликован — разберитесь и дайте полный ответ</p>
+            {% for r in s.idet_razbor.stroki %}
+            {{ stroka(r) }}
+            {% endfor %}
+          </div>
+        </details>
+      </section>
+      {% endif %}
+      {# «Проверить» - рамка слева серая (срочности нет, администратор уже ответил; среднее - серый). Часть скрыта,
+         только если в ней совсем ничего нет: ни отзывов на проверку, ни просмотренных, ни повторов #}
+      {% if est_razobrat %}
+      <section class="spisok-upr chast na-razbor seraya" id="spisok-razobrat">
+        <details>
+          {{ zagolovok(s.razobrat) }}
+          <div class="body">
+            <p class="podpis-mut">Ответ уже опубликован — проверьте случай с сотрудником и нажмите «Просмотрено» в карточке</p>
+            {% for r in s.razobrat.stroki %}
+            {{ stroka(r) }}
+            {% else %}
+            <p>Отзывов на проверку нет</p>
+            {% endfor %}
+            {# «Просмотрено» - только при N > 0 («Просмотрено (0)» не показывается) #}
+            {% if s.razobrat.razobrannye %}
+            <details class="razobrano">
+              <summary class="podspisok">Просмотрено{{ chislo(s.razobrat.razobrannye|length) }}</summary>
+              <div class="body">
+                {% for r in s.razobrat.razobrannye %}
+                {{ stroka(r) }}
+                {% endfor %}
+              </div>
+            </details>
+            {% endif %}
+            <div class="povtory">
+              <h3>Повторяется</h3>
+              <p class="podpis-mut">тот же человек или та же роль с той же причиной — 2 раза и больше за 12 месяцев</p>
+              {% for p in s.razobrat.povtory %}
+              <p class="povtor-stroka">{{ p.tekst }}</p>
+              {% else %}
+              <p>Повторов за 12 месяцев нет</p>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+      </section>
+      {% endif %}
+      {# «Просрочено администратором» (красной): открытые новые
+         задачи администратора с прошедшим сроком - тот же список svodka.prosrocheno, что раньше был в «Работе
+         администратора» #}
+      {% if s.prosrocheno.chislo %}
+      <section class="spisok-upr chast prosrocheno-admin krasnaya" id="spisok-prosrocheno-admin">
+        <details>
+          {{ zagolovok(s.prosrocheno) }}
+          <div class="body">
+            <p class="podpis-mut">Новые отзывы: срок ответа администратора прошёл</p>
+            {% for r in s.prosrocheno.stroki %}
+            <a class="stroka stroka-upr" href="/otzyv/{{ r.otzyv_id }}">
+              <span class="data">{{ r.data }}</span>
+              <span class="zvezdy">{{ r.zvezdy }}</span>
+              <span class="nachalo">{{ r.nachalo }}</span>
+              {{ perevod(r) }}
+              <span class="metka metka-prosrocheno">{{ r.srok_byl }}</span>
+            </a>
+            {% endfor %}
+          </div>
+        </details>
+      </section>
+      {% endif %}
+      {# «Пациент вышел на связь» - синяя рамка слева (не беда, а возможность); отзыв здесь, пока
+         управляющий не нажал «Просмотрено» в карточке #}
+      {% if s.svyaz.chislo %}
+      <section class="spisok-upr chast svyaz sinyaya" id="spisok-svyaz">
+        <details>
+          {{ zagolovok(s.svyaz) }}
+          <div class="body">
+            <p class="podpis-mut">Отмечено «Пациент вышел на связь: да» — прочитайте, чем закончилось, и нажмите «Просмотрено» в карточке</p>
+            {% for r in s.svyaz.stroki %}
+            {{ stroka(r) }}
+            {% endfor %}
+          </div>
+        </details>
+      </section>
+      {% endif %}
+    </div>
+  </details>
+</section>

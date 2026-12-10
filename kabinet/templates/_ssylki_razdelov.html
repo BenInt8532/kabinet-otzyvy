@@ -1,0 +1,13 @@
+{# Строка ссылок на части «Требует вашего внимания» с теми же числами (дашборд наверху, рабочая часть ниже). Красное -
+   срочное (опасные, просрочено); ноль - серым и не ссылкой; нажатие - прокрутка к части и её раскрытие (yakor.js) #}
+{# Строка ссылок вверху главной. Управляющий: «Требует вашего внимания N» (ссылка на весь блок, ssylki_zagolovok), его
+   части, после черты «Жалобы N», после второй черты - «Выполнено за неделю N» (ssylki_dop, серой ссылкой). Администратор:
+   разделы его главной, без подписи. Ноль - серым и не ссылкой. #}
+{% macro ssylka_razdela(c) %}{% if c.chislo %}<a class="ssylka-razdela{% if c.krasnoe %} krasnaya{% endif %}{% if c.seroe %} seraya{% endif %}" href="#spisok-{{ c.kod }}" data-razdel="{{ c.kod }}">{{ c.nazvanie }} <span class="ssylka-chislo">{{ c.chislo }}</span></a>{% else %}<span class="ssylka-razdela nol" data-razdel="{{ c.kod }}">{{ c.nazvanie }} <span class="ssylka-chislo">0</span></span>{% endif %}{% endmacro %}
+<nav class="ssylki-razdelov" id="ssylki-razdelov" aria-label="Разделы главной">
+  {% if ssylki_zagolovok is defined and ssylki_zagolovok %}<span class="ssylki-podpis">{{ ssylka_razdela(ssylki_zagolovok) }}<span class="ssylki-dvoetochie">:</span></span>{% endif %}
+  {% for c in ssylki %}
+  {{ ssylka_razdela(c) }}
+  {% endfor %}
+  {% if ssylki_dop is defined and ssylki_dop %}{% for c in ssylki_dop %}<span class="ssylki-para"><span class="ssylki-razdelitel" aria-hidden="true">|</span>{{ ssylka_razdela(c) }}</span>{% endfor %}{% endif %}
+</nav>

@@ -1,0 +1,29 @@
+{% from "_metki.html" import stroka, zagolovok with context %}
+{# vsegda_seryj - «Сделано за неделю»: сделанное, полоса серая (среднее - серый), даже если у отзывов красные метки #}
+<section class="spisok-upr{% if s.klass %} {{ s.klass }}{% endif %}{% if s.krasnye and not s.vsegda_seryj %} srochnyj{% endif %}" id="spisok-{{ s.kod }}">
+  <details{% if s.otkryt %} open{% endif %}>
+    {{ zagolovok(s) }}
+    <div class="body">
+      {% if s.podpis %}<p class="podpis-mut">{{ s.podpis }}</p>{% endif %}
+      {% if s.podgruppy %}
+      {# «Новые» администратора - подгруппы Плохие / Хорошие / Прочие #}
+      {% for c in s.podgruppy %}
+      <div class="spisok-upr chast {{ c.klass_chasti }}" id="spisok-{{ c.kod }}">
+        <details>
+          {{ zagolovok(c) }}
+          <div class="body">
+            {% for r in c.stroki %}{{ stroka(r, s.galochki) }}{% endfor %}
+          </div>
+        </details>
+      </div>
+      {% endfor %}
+      {% else %}
+      {% for r in s.stroki %}
+      {{ stroka(r, s.galochki) }}
+      {% else %}
+      <p>{{ s.pusto }}</p>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </details>
+</section>

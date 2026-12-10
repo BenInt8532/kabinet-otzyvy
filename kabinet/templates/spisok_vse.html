@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Все задачи{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/upravlyayushchij.css">
+{# ссылки «← назад» нет: меню в шапке #}
+<h1>Все задачи ({{ vsego }})</h1>
+{# «Просмотреть все»: все открытые задачи, без выдачи старых. Три выпадающих
+   списка - «Переданы управляющим» -> «Плохие» (красная полоса) -> «Хорошие» (зелёная), внутри - порядок по важности #}
+<p class="podpis-mut">{{ podpis }}</p>
+{% if not vsego %}<p>Открытых задач нет</p>{% endif %}
+{% for s in spiski %}
+{% include "_spisok.html" %}
+{% endfor %}
+{% endblock %}

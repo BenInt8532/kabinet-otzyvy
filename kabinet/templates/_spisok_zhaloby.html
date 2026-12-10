@@ -1,0 +1,44 @@
+{% from "_metki.html" import stroka, zagolovok, chislo with context %}
+{# «На что жалуются и почему уходят»: таблица тем за период, числа - ссылки
+   на отзывы, под таблицей свёрнутый «Ушли к другим (N)» #}
+{% macro yachejka(t, vid, n) %}{% if n %}<a class="chislo-ssylka" href="/upravlyayushchij/otzyvy?{{ {'tema': t.kod, 'vid': vid, 'period': s.period}|urlencode }}">{{ n }}</a>{% else %}0{% endif %}{% endmacro %}
+<section class="spisok-upr zhaloby{% if s.krasnye %} srochnyj{% endif %}" id="spisok-{{ s.kod }}">
+  <details>
+    {{ zagolovok(s) }}
+    <div class="body">
+      {% if s.podpis %}<p class="podpis-mut">{{ s.podpis }}</p>{% endif %}
+      {% if s.dannye.temy %}
+      <table class="tablica-tem">
+        {# «За период» / «За 12 мес.»: видно, что первая - выбранный период #}
+        <thead><tr><th scope="col">Тема</th><th scope="col">За период</th><th scope="col">За 12 мес.</th><th scope="col">Ушли к другим</th><th scope="col">Могут уйти</th></tr></thead>
+        <tbody>
+          {% for t in s.dannye.temy %}
+          <tr data-tema="{{ t.pokaz }}">
+            <th scope="row">{{ t.pokaz }}</th>
+            {# data-podpis - подпись числа на телефоне (тема строкой сверху, числа под ней в ряд с подписями); текст тот
+               же, что в шапке таблицы - названия не расходятся #}
+            <td class="zhalob" data-podpis="За период">{{ yachejka(t, "zhaloby", t.zhaloby|length) }}</td>
+            <td class="za-god" data-podpis="За 12 мес.">{{ yachejka(t, "god", t.za_god|length) }}</td>
+            <td class="ushli" data-podpis="Ушли к другим">{{ yachejka(t, "ushli", t.ushli|length) }}</td>
+            <td class="mogut" data-podpis="Могут уйти">{{ yachejka(t, "mogut", t.mogut|length) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="podpis-mut">«За период» — жалобы (плохие отзывы) темы за выбранный период, «За 12 мес.» — за последние 12 месяцев; темы без жалоб за период не показаны. «Могут уйти» — плохие отзывы без слов об уходе: ответ должен удержать пациента. Число — ссылка на эти отзывы.</p>
+      {% else %}
+      <p>Жалоб и ушедших за период нет</p>
+      {% endif %}
+      <details class="ushli-k-drugim" id="ushli-k-drugim">
+        <summary class="podspisok">Ушли к другим{{ chislo(s.dannye.ushli_vsego) }}</summary>
+        <div class="body">
+          {% for r in s.dannye.ushli_otzyvy %}
+          {{ stroka(r) }}
+          {% else %}
+          <p>Ушедших за период нет</p>
+          {% endfor %}
+        </div>
+      </details>
+    </div>
+  </details>
+</section>

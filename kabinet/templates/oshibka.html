@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Ошибка{% endblock %}
+{% block content %}
+<h1>{{ tekst }}</h1>
+{# у вошедшего есть меню в шапке, ссылка на главную не нужна. Не вошедшему меню не
+   показывается (base.html), поэтому ему ссылка остаётся - иначе со страницы ошибки не уйти #}
+{% if not request.session.get('klinika_id') %}<p><a href="/">На главную</a></p>{% endif %}
+{% endblock %}

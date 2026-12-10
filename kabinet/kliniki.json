@@ -1,0 +1,16 @@
+[
+  {
+    "kod": "test-clinic",
+    "nazvanie": "Test Clinic",
+    "gorod": "",
+    "ploshchadka": "2ГИС",
+    "url_otzyvov": "",
+    "url_yandex": "",
+    "podpis": "Команда клиники «Test Clinic»",
+    "podklyuchena": "2026-11-09",
+    "istochnik": "data/demo-test-clinic/konvejer3-demo-test-clinic.jsonl",
+    "primechanie": "Выдуманная клиника для демонстрации: отзывы - настоящие разобранные отзывы других клиник, обезличены. Файлы разбора и базу собирает scripts/sobrat_demo_test_clinic.py",
+    "demo": [],
+    "istochniki": "demo/kliniki-istochniki.json"
+  }
+]

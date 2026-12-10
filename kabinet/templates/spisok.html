@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/upravlyayushchij.css">
+{% from "_metki.html" import ssylka_chisla, perevod %}
+{% set SPISOK = "/spisok/otzyvy" %}{# страница-список администратора (vid -> строки) #}
+<h1>Задачи на сегодня</h1>
+{% if soobshchenie %}<p class="soobshchenie" role="status">{{ soobshchenie }}</p>{% endif %}{# как у управляющего #}
+{# строка ссылок на разделы с числами #}
+{% include "_ssylki_razdelov.html" %}
+{# наверху сводка без списка отзывов - «За неделю» первой, только числа со ссылками (число -
+   ссылка на эти отзывы, /spisok/otzyvy; «в срок» - доля, не ссылка); просроченные строками - в группе «Просрочено» #}
+{% set n = za_nedelyu %}
+<section class="blok za-nedelyu" id="za-nedelyu">
+  <h2>За неделю</h2>
+  {# четыре плитки с крупными числами (как «Статистика за период» управляющего);
+     число - ссылка на эти отзывы; красная - только «Просрочено сейчас» при N > 0 #}
+  <div class="chisla plitki">
+    <div class="plitka"><div class="plitka-nazvanie">Новых отвечено</div>
+      <div class="plitka-chislo">{{ ssylka_chisla(n.novye_otzyvy|length, SPISOK, {"vid": "nedelya_novye"}, "novye") }}</div>
+      {# число - все ответы клиники, и управляющего тоже; «из них управляющий N» - при N > 0; «из них в срок» - по всем #}
+      {% if n.novye_upravlyayushchij > 0 %}<div class="plitka-podpis">из них управляющий <span data-chislo="novye-upr">{{ n.novye_upravlyayushchij }}</span></div>{% endif %}
+      {% if n.novye_otvecheno > 0 %}<div class="plitka-podpis">из них в срок <span data-chislo="v-srok">{{ n.v_srok }}</span></div>{% endif %}</div>
+    <div class="plitka"><div class="plitka-nazvanie">Старых отвечено</div>
+      <div class="plitka-chislo">{{ ssylka_chisla(n.starye_otzyvy|length, SPISOK, {"vid": "nedelya_starye"}, "starye") }}</div>
+      {% if n.starye_upravlyayushchij > 0 %}<div class="plitka-podpis">из них управляющий <span data-chislo="starye-upr">{{ n.starye_upravlyayushchij }}</span></div>{% endif %}</div>
+    <div class="plitka{% if n.prosrocheno|length > 0 %} krasnaya{% endif %}"><div class="plitka-nazvanie">Просрочено сейчас</div>
+      <div class="plitka-chislo">{{ ssylka_chisla(n.prosrocheno|length, SPISOK, {"vid": "prosrocheno"}, "prosrocheno") }}</div></div>
+    <div class="plitka"><div class="plitka-nazvanie">Передано управляющему</div>
+      <div class="plitka-chislo">{{ ssylka_chisla(n.peredano_otzyvy|length, SPISOK, {"vid": "nedelya_peredano"}, "peredano") }}</div></div>
+  </div>
+</section>
+{% if vse_pusto %}
+<p>На сегодня задач нет</p>
+{% endif %}
+{# свёрнутые списки как на экране управляющего; порядок постоянный: помощь → просрочено →
+   новые → старые (под ними «Взять ещё») → от управляющего → идёт разбор → вы передали; работа - в карточке #}
+{% for s in spiski %}
+{% include "_spisok.html" %}
+{% if s.kod == 'starye' and pokazat_starye %}
+{# старые: число без ответа и кнопка «Взять ещё N»; предел исчерпан - кнопка серая и строка о пределе (лимиты - ochered) #}
+<p>Старых без ответа: {{ ssylka_chisla(staryh_ostalos, SPISOK, {"vid": "starye_ostalos"}) }}</p>
+<form method="post" action="/spisok/vzyat-eshche" class="ryad-knopok">
+  <button type="submit" class="knopka"{% if not schetchiki.mozhno_eshche %} disabled{% endif %}>Взять ещё {{ shag_eshche }}</button>
+  <a class="knopka" href="/spisok/vse">Посмотреть все задачи</a>
+  {% if predel_staryh %}<span class="podpis-mut predel-staryh">{{ predel_staryh }}</span>{% endif %}
+</form>
+{% endif %}
+{% endfor %}
+{% if not pokazat_starye %}
+<p class="ryad-knopok"><a class="knopka" href="/spisok/vse">Посмотреть все задачи</a></p>
+{% endif %}
+{% endblock %}

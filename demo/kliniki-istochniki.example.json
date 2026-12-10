@@ -1,0 +1,14 @@
+[
+  {
+    "nazvanie": "Клиника 1 (название - только для лога)",
+    "url_2gis": "https://2gis.kz/gorod/firm/0000000000000001/tab/reviews",
+    "url_yandex": "https://yandex.kz/maps/org/klinika_1/0000000001/reviews/",
+    "s_daty": ""
+  },
+  {
+    "nazvanie": "Клиника 2 (только 2ГИС)",
+    "url_2gis": "https://2gis.kz/gorod/firm/0000000000000002/tab/reviews",
+    "url_yandex": "",
+    "s_daty": "2026-12-01"
+  }
+]

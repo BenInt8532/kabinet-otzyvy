@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# у каждой страницы свой заголовок вкладки - блок title в шаблоне страницы; без него - «Отзывы» #}
+  <title>{% block title %}Отзывы{% endblock %} — кабинет</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">{# значок вкладки #}
+  <link rel="stylesheet" href="/static/stil.css">
+  <script src="/static/kabinet.js" defer></script>
+</head>
+<body>
+{% block polosa %}
+  {% if request.session.get('klinika_id') %}
+  <header class="polosa">
+    <span class="polosa-klinika">{{ request.session.get('klinika_nazvanie', '') }}</span>
+    <span class="polosa-rol">{% if request.session.get('rol') == 'upravlyayushchij' %}Управляющий{% else %}Администратор{% endif %}</span>
+    {# меню шапки по ролям; пункт текущей страницы выделен (aria-current), у карточки - ни один;
+       подстраницы главной подсвечивают «Главную» #}
+    {% set put = request.url.path %}
+    {% if request.session.get('rol') == 'administrator' %}
+      {# отвеченные - во «Всех отзывах» (переключатель «Только мои ответы»), /otvechennye перенаправляется туда #}
+      {% set menyu = [("/spisok", "Главная", put == "/spisok" or put.startswith("/spisok/")),
+                      ("/otzyvy", "Все отзывы", put == "/otzyvy")] %}
+    {% else %}
+      {# переходы к блокам главной - строкой ссылок вверху главной (_ssylki_razdelov.html) #}
+      {% set menyu = [("/upravlyayushchij", "Главная", put == "/upravlyayushchij" or (put.startswith("/upravlyayushchij/") and put != "/upravlyayushchij/vse")),
+                      ("/upravlyayushchij/vse", "Все отзывы", put == "/upravlyayushchij/vse")] %}
+    {% endif %}
+    <nav class="polosa-menyu" aria-label="Разделы">
+      {% for adres, nazvanie, tekushchij in menyu %}<a href="{{ adres }}"{% if tekushchij %} class="tekushchij" aria-current="page"{% endif %}>{{ nazvanie }}</a>{% endfor %}
+    </nav>
+    <form method="post" action="/vyhod" class="polosa-vyhod">
+      <button type="submit" class="knopka">Выйти</button>
+    </form>
+  </header>
+  {% endif %}
+{% endblock %}
+  {# класс страницы у main (главная управляющего - glavnaya-upr): без обёртки, полоса периода остаётся прямо в main #}
+  <main class="soderzhimoe{% block main_klass %}{% endblock %}">
+{% block content %}{% endblock %}
+  </main>
+<script src="/static/yakor.js"></script>
+</body>
+</html>

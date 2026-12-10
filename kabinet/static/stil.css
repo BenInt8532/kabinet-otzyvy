@@ -1,0 +1,544 @@
+/* Кабинет «Отзывы»: палитра и компоненты итоговых макетов.
+   Компьютер - maket-C-final-teal.html (тёмная полоса, левая колонка, бирюзовые акценты),
+   телефон - maket-A-final-teal.html (одна колонка, кнопки во всю ширину). Значения перенесены из блоков style макетов. */
+:root {
+  --bg: #eef2f3;
+  --card: #ffffff;
+  --ink: #1f2933;
+  --mut: #5f6b76;
+  --line: #d9e0e4;
+  --acc: #0e7c7b;
+  --accbg: #e4f2f1;
+  --side: #123a3a;
+  --sideink: #e7f1f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+}
+a { color: var(--acc); }
+
+/* ---------- верхняя полоса: клиника, роль, меню, выход ---------- */
+.polosa {
+  background: var(--side);
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 24px;
+}
+.polosa-klinika { font-size: 15px; font-weight: 700; }
+.polosa-rol {
+  font-size: 12.5px; font-weight: 700; padding: 3px 11px; border-radius: 18px;
+  background: #1f8f8e; color: #fff;
+}
+.polosa-menyu { display: flex; gap: 14px; }
+/* пункты бледнее, текущий - белый и подчёркнут */
+.polosa-menyu a { color: #8fb8b6; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.polosa-menyu a:hover { color: #fff; text-decoration: underline; }
+.polosa-menyu a.tekushchij { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.polosa-vyhod { margin-left: auto; }
+
+.soderzhimoe { max-width: 960px; margin: 0 auto; padding: 22px 12px 44px; }
+.soderzhimoe > h1 { font-size: 20px; margin-bottom: 14px; }
+.soderzhimoe > p { font-size: 14.5px; margin-bottom: 10px; }
+.nazad { font-size: 14px; }
+/* сообщение после действия («Передано…», «Сохранено») - одним видом у обеих ролей и в карточке; плашка нейтральная -
+   серая */
+.soobshchenie {
+  background: #e1e7ea; border: 1px solid var(--line); border-radius: 10px;
+  padding: 9px 14px; margin-bottom: 12px; font-size: 14px; font-weight: 600;
+}
+
+/* ---------- карточка: общий контейнер, тёмная шапка ---------- */
+.wrap {
+  width: 100%;
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 28px rgba(31, 41, 51, .13);
+  margin-top: 8px;
+}
+.darkband { background: var(--side); padding: 18px 24px 14px; }
+.darkband .lbl { font-size: 12.5px; color: #c8ecea; font-weight: 600; margin-bottom: 8px; }
+.darkband h1 { font-size: 19px; font-weight: 700; color: #fff; line-height: 1.35; margin-bottom: 10px; }
+.darkband .tag {
+  display: inline-block; font-size: 12.5px; padding: 3px 11px; border-radius: 18px;
+  margin: 0 6px 6px 0; font-weight: 700; background: #1f8f8e; color: #fff;
+}
+.darkband .who { font-size: 13.5px; color: #f4fbf9; font-weight: 600; margin-top: 4px; }
+.prio {
+  font-size: 12.5px; padding: 3px 11px; border-radius: 18px; font-weight: 700;
+  display: inline-block; margin: 0 6px 6px 0;
+}
+.s1-hi { background: #d92c2c; color: #ffffff; }
+.s1-med { background: #f2b31e; color: #4a3600; }
+.s1-lo { background: #23a455; color: #ffffff; }
+/* бейджи экрана управляющего: синий - .tag.time макета C, серый - спокойные метки */
+.s1-sin { background: #3a66c9; color: #ffffff; }       /* «Автор повысил оценку» - синий, как «Пациент вышел на связь» */
+.s1-ser { background: #e1e7ea; color: var(--mut); }
+.s1-zel { background: #23a455; color: #ffffff; }       /* «Автор повысил оценку» - зелёное: положительное */
+.s1-tema { background: #e1e7ea; color: var(--mut); }
+.s1-horoshij { background: #2f9e5b; color: #ffffff; }   /* «Хороший отзыв» - зелёный, как «Хорошие» на графике */
+.metka-upr {
+  display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 18px;
+  white-space: nowrap;
+}
+
+/* ---------- две колонки: слева отзыв, справа действия ---------- */
+.cols { display: grid; grid-template-columns: 300px 1fr; }
+.side { background: #f7f9fa; border-right: 1px solid var(--line); padding: 18px 20px 16px; }
+.side h2, .goal h4, .chernovik-blok h4 {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700;
+}
+.side h2 { margin-bottom: 10px; }
+.pt .meta { font-size: 13px; line-height: 1.55; color: var(--mut); margin-top: 5px; }
+.polnyj-tekst { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; margin-top: 8px; }
+.side ul { list-style: none; margin-top: 14px; }
+.side li {
+  font-size: 13.5px; line-height: 1.55; padding: 4px 0 4px 14px; position: relative; color: var(--ink);
+}
+.side li::before {
+  content: ""; position: absolute; left: 0; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--acc);
+}
+.main { padding: 20px 24px 16px; min-width: 0; }
+.goal { margin-bottom: 16px; }
+.goal .t { font-size: 15.5px; font-weight: 600; line-height: 1.5; margin-top: 6px; }
+.goal .t-dop { font-size: 14px; font-weight: 400; color: var(--mut); }
+.chernovik-blok { margin-bottom: 16px; }
+.chernovik-blok h4 { margin-bottom: 8px; }
+.chernovik-blok form { display: block; }
+.peredano {                                  /* плашка «… передал …» - серая */
+  background: #e1e7ea; border: 1px solid var(--line); border-radius: 10px;
+  padding: 11px 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.5;
+}
+/* правило цвета (красный, зелёный, серый; синий - только «Пациент вышел на связь»): обычное предупреждение - серое,
+   срочное и отрицательное - .krasnoe */
+.preduprezhdenie {
+  background: #e1e7ea; color: var(--ink); border-radius: 8px; padding: 9px 12px;
+  font-size: 13.5px; font-weight: 600; margin-bottom: 8px;
+}
+/* «Ответ изменён, но не сохранён» - красным; цвета метки .s1-hi (срочное - красный) */
+.preduprezhdenie.krasnoe { background: #d92c2c; color: #ffffff; }
+.podskazka-ploshchadki { font-size: 12.5px; color: var(--mut); margin: 0 0 10px; }
+.model-razbora { font-size: 12px; color: var(--mut); margin: 10px 0 0; }
+.ot-ne-nuzhen { font-size: 14.5px; margin-bottom: 8px; }
+
+/* ---------- карточка отзыва одной колонкой: шапка + «Что сделать» -> отзыв -> ответ на площадке -> «Рекомендации к
+   ответу» -> действия -> «Пациент вышел на связь» -> заметки. Между блоками - ровно 16 px, внутри блока ничего не
+   слипается («Стало» не упирается в следующий блок, подсказка не прилипает к кнопке площадки) ---------- */
+.kartochka-telo { padding: 20px 24px 22px; display: flex; flex-direction: column; gap: 16px; }
+.kartochka-telo > * { margin: 0; }
+.blok { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 14px 16px; }
+.blok > h2, .blok h4, .rekomendacii .razdel h4 {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700; margin: 0 0 10px;
+}
+.blok.goal { background: #f7f9fa; }
+.blok.goal .peredano { margin: 10px 0 0; }
+.blok > details { margin: 12px 0 0; }
+.blok > details + details { margin-top: 10px; }
+.blok .preduprezhdenie + .preduprezhdenie, .blok .preduprezhdenie + .otvet-ploshchadki { margin-top: 10px; }
+.blok .otvet-ploshchadki + details { margin-top: 12px; }
+.metki-otzyva { margin: 12px 0 0; }
+.metki-otzyva .prio { margin-bottom: 0; }
+.pometki-otzyva { margin: 10px 0 0; }
+.pometki-otzyva li { font-size: 13.5px; line-height: 1.55; color: var(--mut); }
+.proshlyj-otzyv { margin: 12px 0 0; font-size: 13.5px; }
+.izmenenie-otzyva summary .prio { text-transform: none; letter-spacing: 0; margin: 0 8px 0 0; }
+.izmenenie-otzyva .body p + p { margin-top: 8px; }
+.izmenenie-otzyva .podskazka-ploshchadki { margin: 10px 0 0; }
+.rekomendacii > .body { padding-top: 14px; }
+.rekomendacii .razdel + .razdel { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.rekomendacii .chto-vazhno { margin-top: 8px; }
+.rekomendacii .etap-otveta { font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+.rekomendacii .chernovik-blok { margin-bottom: 0; }
+.rekomendacii .chernovik-blok > details { margin: 10px 0 0; }
+/* нарушения проверки черновика - красным под черновиком, только если есть */
+.narusheniya-chernovika { margin: 8px 0 0; border-left: 4px solid #d92c2c; background: #fdf1f1; border-radius: 0 8px 8px 0; padding: 8px 12px; }
+.narusheniya-chernovika li { color: #a03030; font-weight: 600; }
+.narusheniya-chernovika li::before { background: #d92c2c; opacity: 1; }
+.dejstviya .dejstvie + .dejstvie, .dejstviya .dejstvie + details, .dejstviya details + details,
+.dejstviya .dejstvie + .podskazka-ploshchadki, .dejstviya details + .podblok, .dejstviya .podblok + .podblok { margin-top: 12px; }
+.dejstviya .dejstvie > .b, .dejstviya .dejstvie .forma-dejstvie .b { margin: 0; }
+.dejstviya .dejstvie .podskazka-ploshchadki { margin: 6px 0 0; }
+.dejstviya details { margin-bottom: 0; }
+.podblok { border-top: 1px dashed var(--line); padding-top: 12px; }
+.podblok p { font-size: 14px; line-height: 1.55; margin-bottom: 4px; }
+.podblok form { margin-top: 8px; }
+/* страница-заглушка «Открыть на площадке» */
+.zaglushka-ploshchadki .blok .meta { font-size: 13px; color: var(--mut); }
+.zaglushka-ploshchadki .blok p { font-size: 14.5px; line-height: 1.55; }
+.zaglushka-ploshchadki .kartochka-telo > .b { align-self: flex-start; }
+
+/* ---------- сворачиваемые блоки ---------- */
+details { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; background: #fff; }
+details summary {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700;
+  list-style: none; cursor: pointer; padding: 12px 16px;
+  display: flex; justify-content: space-between; align-items: center; user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: "▸"; color: var(--acc); font-size: 14px; }
+details[open] > summary::after { content: "▾"; }   /* только своя строка: вложенная закрытая группа - ▸ */
+details[open] summary { border-bottom: 1px dashed var(--line); }
+.body { padding: 12px 16px 14px; }
+.body p { font-size: 14px; line-height: 1.55; }
+.body ul { list-style: none; }
+.body li { font-size: 14px; line-height: 1.55; padding: 3px 0 3px 14px; position: relative; }
+.body li::before {
+  content: ""; position: absolute; left: 0; top: 11px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--acc); opacity: .5;
+}
+.quote {                                     /* рамка цитаты - серая */
+  background: #f4f7f8; border-left: 3px solid #9aa5ad; padding: 10px 13px; border-radius: 0 8px 8px 0;
+  font-size: 14px; line-height: 1.55; font-style: italic; margin-top: 8px; white-space: pre-line;
+}
+.no li { color: #8c3a3a; }
+.frazy-pravil { margin-top: 8px; color: var(--mut); }
+.radio { display: block; font-size: 14px; margin-bottom: 6px; }
+.radio input { margin-right: 6px; }
+/* выбор итога «Пациент вышел на связь» - только при «да»; при «нет» и пока ничего не выбрано - скрыт (CSS :has, без JS;
+   сервер итог при «нет» всё равно не сохраняет) */
+.itog-vybor { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 4px; margin: 6px 0 10px; }
+.itog-vybor legend { font-size: 12.5px; font-weight: 700; color: var(--mut); padding: 0 4px; }
+.itog-vybor label[for] { display: block; font-size: 13px; color: var(--mut); margin: 6px 0 4px; }
+.forma-svyaz:not(:has(input[name="obratilsya"][value="da"]:checked)) .itog-vybor { display: none; }
+
+/* ---------- кнопки и поля ---------- */
+.b, .knopka {
+  font-family: inherit; font-size: 14.5px; font-weight: 600; padding: 10px 16px;
+  border: 1.5px solid #dbe2e5; border-radius: 9px; background: #fff; cursor: pointer; color: var(--ink);
+  margin: 0 7px 7px 0;
+}
+a.b { display: inline-block; text-decoration: none; }
+/* ссылка-кнопка inline-block: у строчной (inline) padding не раздвигал строку и кнопка налезала на текст выше;
+   inline-block занимает место по высоте. Ряд кнопок под блоками - с отступом сверху и снизу */
+a.knopka { display: inline-block; text-decoration: none; }
+.ryad-knopok { margin: 14px 0; }
+.b:hover, .knopka:hover { border-color: var(--acc); background: var(--accbg); }
+.b.main, .knopka-glavnaya { background: var(--acc); border-color: var(--acc); color: #fff; }
+.b.main:hover, .knopka-glavnaya:hover { background: #0b6867; border-color: #0b6867; }
+.b.stop { color: #8c3a3a; }
+.b.neaktivnaya, .b:disabled, .knopka:disabled {
+  opacity: .5; cursor: not-allowed; background: #f3f6f7; border-color: #dbe2e5; color: var(--mut);
+}
+.forma-dejstvie { display: inline; }
+.ot {
+  display: block; width: 100%; padding: 9px 12px; border: 1.5px solid #dbe2e5; border-radius: 8px;
+  font-family: inherit; font-size: 14px; color: var(--ink); margin-bottom: 7px; background: #fff;
+}
+.ot::placeholder { color: #9aa6af; }
+textarea.ot { resize: vertical; line-height: 1.55; }
+textarea.chernovik { min-height: 190px; }
+textarea.chernovik[readonly] { background: #f7f9fa; }
+
+/* ---------- список задач (классы из шаблонов списка) ---------- */
+.gruppa { margin-bottom: 20px; }
+.gruppa h2 {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700;
+  margin-bottom: 8px;
+}
+.stroka {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px;
+  color: var(--ink); text-decoration: none; font-size: 14px;
+}
+.stroka:hover { background: var(--accbg); }
+.stroka .ploshchadka { font-weight: 700; }
+.stroka .zvezdy { color: #c98a00; letter-spacing: 1px; }
+.stroka .data { color: var(--mut); }
+.stroka .nachalo { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.stroka .tema { font-weight: 600; color: var(--mut); }      /* тема - серая, как метка темы у администратора */
+/* экран управляющего: внутри строки лежат поле ответа, кнопки и формы - тянем на всю ширину строки */
+.stroka .body { flex: 1 1 100%; min-width: 0; padding: 4px 0 0; }
+.stroka .body textarea { width: 100%; box-sizing: border-box; }
+.stroka .body [data-otvet] { margin-bottom: 6px; }
+.metka {
+  display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 11px; border-radius: 18px;
+  background: #eef2f3; color: var(--mut);
+}
+.metka-srochno, .metka-prosrocheno { background: #d92c2c; color: #ffffff; }
+/* обычный срок - серым, просроченный - красным; «ИИ не обработал» - серая (среднее) */
+.metka-srok { background: #e1e7ea; color: var(--mut); }
+.metka-ne-razobran { background: #e1e7ea; color: var(--mut); }
+.schetchik { font-weight: 700; }
+
+/* ---------- плохие / хорошие: красная и зелёная полоса слева у обеих ролей ---------- */
+.gruppa-plohie, .otzyv-plohoj { border-left: 5px solid #d92c2c; }
+.gruppa-horoshie, .otzyv-horoshij { border-left: 5px solid #2f9e5b; }
+/* у «Прочих» — серая полоса слева (среднее - серый) */
+.gruppa-prochie { border-left: 5px solid #9aa5ad; }
+.vse-otzyvy:not(.vse-svernuto) .gruppa-plohie, .vse-otzyvy:not(.vse-svernuto) .gruppa-horoshie,
+.vse-otzyvy:not(.vse-svernuto) .gruppa-prochie { border-left: none; }
+.otzyv-plohoj, .otzyv-horoshij { padding-left: 12px; }
+.metka-plohoj { background: #fae5e5; color: #a03030; }
+.metka-horoshij { background: #2f9e5b; color: #ffffff; }   /* хороший отзыв - зелёным */
+
+/* ---------- страница входа ---------- */
+.wrap-vhod { max-width: 430px; margin: 40px auto 0; }
+.wrap-vhod .telo { padding: 18px 24px 20px; }
+.wrap-vhod label { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700; margin: 12px 0 6px; }
+.wrap-vhod .b { margin-top: 10px; width: 100%; }
+.oshibka { background: #fae5e5; color: #a03030; border-radius: 8px; padding: 9px 12px; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+
+/* ---------- телефон (макет A): одна колонка, кнопки во всю ширину ---------- */
+@media (max-width: 820px) {
+  .polosa { padding: 10px 14px; }
+  /* отступы по краям 12-16 px */
+  .soderzhimoe { padding: 14px 12px 36px; }
+  .wrap { max-width: 430px; margin-left: auto; margin-right: auto; }
+  .darkband { padding: 14px 18px 13px; }
+  .cols { grid-template-columns: 1fr; }
+  .side { border-right: none; border-bottom: 1px solid var(--line); padding: 14px 18px; }
+  .main { padding: 16px 18px 12px; }
+  .b, .knopka { display: block; width: 100%; text-align: left; margin: 0 0 7px; }
+  a.b { display: block; }
+  .forma-dejstvie { display: block; }
+  .polosa .knopka { display: inline-block; width: auto; margin: 0; padding: 6px 12px; }
+  .stroka .nachalo { flex-basis: 100%; }
+}
+
+/* ---------- телефон 360-430 px: вся информация есть, всё читается, ничего не мешает, логика сохраняется. Только CSS,
+   разметка та же, что на компьютере (названия не расходятся). Текст - не меньше 15 px, кнопки, строки-ссылки и шапки
+   списков - не ниже 44 px (палец), без горизонтальной прокрутки. ---------- */
+@media (max-width: 600px) {
+  img, svg, video, table, input, textarea, select { max-width: 100%; }
+  .soderzhimoe { padding: 12px 12px 88px; }        /* снизу - место под плавающую панель «Выбрано» */
+  .soderzhimoe > h1 { font-size: 20px; overflow-wrap: anywhere; }
+  .soderzhimoe > p, .body p, .body li, .side li, .stroka, .polnyj-tekst, .quote, .ot, .radio,
+  .peredano, .goal .t-dop, .chernovik-blok p, .soobshchenie, .preduprezhdenie { font-size: 15px; }
+  .goal .t { font-size: 16px; }
+  /* верхняя полоса: клиника и роль - строкой, меню - одной строкой ниже, компактно */
+  .polosa { padding: 8px 12px; gap: 4px 10px; }
+  .polosa-klinika { font-size: 15px; }
+  /* меню управляющего из четырёх пунктов на 390 px шире экрана - пункты переносятся на следующую строку */
+  .polosa-menyu { order: 3; flex: 1 1 100%; flex-wrap: wrap; gap: 0 12px; min-width: 0; }
+  .polosa-menyu a { font-size: 15px; display: inline-block; padding: 10px 0; }
+  .polosa .knopka { padding: 8px 12px; min-height: 40px; }
+  /* кнопки и строки - под палец */
+  .b, .knopka { min-height: 44px; font-size: 15px; }
+  .stroka { min-height: 44px; padding: 12px 12px; gap: 4px 10px; }
+  details summary { min-height: 44px; padding: 12px 12px; }
+  .body { padding: 10px 12px 12px; }
+  .radio { padding: 6px 0; }
+  .radio input { width: 20px; height: 20px; vertical-align: -4px; }
+  /* карточка отзыва: колонки друг под другом - сначала отзыв, потом «Что сделать», «Что писать», черновик */
+  .wrap { max-width: none; border-radius: 12px; }
+  .darkband { padding: 12px 14px; }
+  .darkband h1 { font-size: 18px; overflow-wrap: anywhere; }
+  .side, .main { padding: 12px 14px; }
+  .kartochka-telo { padding: 12px 12px 14px; }
+  .blok { padding: 12px; }
+  .zaglushka-ploshchadki .kartochka-telo > .b { align-self: stretch; }
+  .side h2 { font-size: 13px; }
+  textarea.chernovik { min-height: 220px; }
+  .metka, .metka-upr { font-size: 13px; white-space: normal; }
+}
+
+.polosa .knopka {
+  margin: 0; padding: 6px 12px; background: transparent; color: #fff; border-color: #3d6666; font-size: 13.5px;
+}
+.polosa .knopka:hover { background: #1c4d4d; border-color: #c8ecea; }
+
+/* ---------- на узком экране шапка с меню
+   закреплена вверху и не уезжает при прокрутке; «липкая» полоса периода управляющего встаёт под ней, а не под неё
+   (--vysota-shapki ставит kabinet.js по настоящей высоте шапки; 104px - запас, пока скрипт не сработал). На компьютере
+   шапка не меняется. ---------- */
+@media (max-width: 820px) {
+  .polosa { position: sticky; top: 0; z-index: 20; }
+  .lipkij-period { top: calc(var(--vysota-shapki, 104px) + 6px); }
+  /* якоря (#obratilsya и др.) не прячутся под шапкой */
+  html { scroll-padding-top: calc(var(--vysota-shapki, 104px) + 8px); }
+}
+
+/* перевод казахского отзыва на русский - под оригиналом; чей перевод - мелкой подписью */
+.perevod-otzyva { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.perevod-otzyva .perevod-zagolovok { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--mut); }
+.perevod-otzyva .perevod-tekst { margin: 0; }
+.perevod-otzyva .perevod-kto { margin: 4px 0 0; font-size: 12px; color: var(--mut); }
+.stroka .perevod-stroka { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--mut); }
+.stroka .perevod-stroka .perevod-kto { font-size: 12px; white-space: nowrap; }
+
+/* ---------- карточка отзыва: две колонки ----------
+   Слева - отзыв на тёмном фоне шапки кабинета (--side), выделяется; липкий при прокрутке (длинный - прокручивается
+   внутри колонки); справа - работа.
+   На узком экране (до 900 px) - одна колонка, отзыв сверху на тёмном фоне. */
+.soderzhimoe:has(> .kartochka) { max-width: 1240px; }
+.wrap.kartochka { overflow: visible; }                 /* overflow: hidden у .wrap выключал бы «липкую» колонку */
+.kartochka .darkband { border-radius: 14px 14px 0 0; }
+.kartochka-kolonki {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start;
+  background: linear-gradient(to right, var(--side) 0, var(--side) calc(100% * 5 / 12), transparent calc(100% * 5 / 12));
+  border-radius: 0 0 14px 14px; overflow: clip;
+}
+.kolonka-otzyv {
+  background: var(--side); color: var(--sideink); padding: 6px 24px 24px;
+  position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent;
+}
+.kolonka-otzyv > section + section { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.kolonka-otzyv h2, .kolonka-otzyv h4 {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8fd3cf; font-weight: 700; margin: 0 0 10px;
+}
+.kolonka-otzyv .pt .meta { color: #b9d3d0; font-size: 13px; }
+.kolonka-otzyv .polnyj-tekst { color: #f4fbf9; font-size: 15px; }
+.kolonka-otzyv .tekst-otzyva { font-size: 15.5px; }
+.kolonka-otzyv .quote { background: rgba(255, 255, 255, .07); border-left-color: rgba(255, 255, 255, .4); color: #f4fbf9; }
+.kolonka-otzyv .podpis-mut, .kolonka-otzyv .podskazka-ploshchadki, .kolonka-otzyv .pometki-otzyva li { color: #b9d3d0; }
+.kolonka-otzyv .perevod-otzyva { border-top-color: rgba(255, 255, 255, .2); }
+.kolonka-otzyv .perevod-otzyva .perevod-zagolovok { color: #b9d3d0; }
+.kolonka-otzyv a { color: #8fd3cf; }
+.kolonka-otzyv .proshlyj-otzyv { margin-top: 12px; font-size: 13.5px; }
+.kolonka-otzyv .metki-otzyva { margin-top: 12px; }
+.kolonka-otzyv .pometki-otzyva { margin-top: 10px; list-style: none; }
+.kolonka-otzyv details { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .2); margin: 12px 0 0; }
+.kolonka-otzyv details summary { color: #8fd3cf; }
+.kolonka-otzyv details[open] > summary { border-bottom-color: rgba(255, 255, 255, .2); }
+.kolonka-otzyv .body p { font-size: 14px; }
+.kolonka-otzyv .preduprezhdenie + .preduprezhdenie, .kolonka-otzyv .preduprezhdenie + .otvet-ploshchadki { margin-top: 10px; }
+/* «Автор изменил отзыв»: оценка - таблицей «Было / Стало», текст - «было» над «стало» */
+.bylo-stalo { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bylo-stalo th, .bylo-stalo td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, .16); vertical-align: top; }
+.bylo-stalo thead th { font-size: 12.5px; color: #b9d3d0; font-weight: 700; }
+.bylo-stalo tbody th { font-weight: 700; width: 70px; }
+.bylo-stalo td { color: #ffd479; letter-spacing: .5px; white-space: nowrap; }
+.bylo-stalo-tekst-zagolovok { margin: 12px 0 0; font-weight: 700; font-size: 13.5px; }
+.izmenenie-otzyva .bylo, .izmenenie-otzyva .stalo { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(255, 255, 255, .06); }
+.izmenenie-otzyva .stalo { background: rgba(255, 255, 255, .12); }
+.izmenenie-otzyva .podpis-bs { font-size: 12.5px; font-weight: 700; color: #b9d3d0; }
+.izmenenie-otzyva .bylo .polnyj-tekst, .izmenenie-otzyva .stalo .polnyj-tekst { margin-top: 2px; font-size: 14px; }
+.izmenenie-otzyva .podskazka-ploshchadki { margin: 10px 0 0; }
+a.metka-snova { text-decoration: none; cursor: pointer; }
+a.metka-snova:hover { text-decoration: underline; }
+a.metka-snova.s1-ser { color: var(--mut); }
+
+/* «Пациент вышел на связь» - переключатель вкл/выкл; поле и «Сохранить» - только при включённом */
+.svyaz-blok .forma-svyaz { margin: 0; }
+/* синяя полоса слева у блока - тот же цвет, что у части «Пациент вышел на связь» на главной управляющего (upravlyayushchij.css, .chast.sinyaya) */
+.svyaz-blok { border-left: 5px solid #3a66c9; padding-left: 14px; }
+.pereklyuchatel { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 15px; font-weight: 700; color: #fff; position: relative; }
+.pereklyuchatel input { position: absolute; opacity: 0; width: 44px; height: 24px; margin: 0; cursor: pointer; }
+.polzunok { flex: none; width: 44px; height: 24px; border-radius: 12px; background: rgba(255, 255, 255, .28); position: relative; transition: background .15s; }
+.polzunok::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  transition: transform .15s;
+}
+.pereklyuchatel input:checked + .polzunok { background: #2fb3a8; }
+.pereklyuchatel input:checked + .polzunok::after { transform: translateX(20px); }
+.pereklyuchatel input:focus-visible + .polzunok { outline: 2px solid #ffd479; outline-offset: 2px; }
+.svyaz-kogda { margin: 6px 0 0 56px; font-size: 13px; color: #b9d3d0; }
+.svyaz-podrobno { display: none; margin-top: 12px; background: #fff; color: var(--ink); border-radius: 10px; padding: 12px 14px; }
+.forma-svyaz:has([data-svyaz]:checked) .svyaz-podrobno { display: block; }
+.svyaz-podrobno > label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.svyaz-podrobno .itog-vybor { margin: 4px 0 10px; }
+.svyaz-snyat { display: none !important; margin-top: 10px !important; }
+.forma-svyaz.svyaz-otmechena:not(:has([data-svyaz]:checked)) .svyaz-snyat { display: inline-flex !important; }
+.svyaz-staryj, .svyaz-podskazka { margin-top: 10px; font-size: 13.5px; color: #b9d3d0; }
+.kolonka-otzyv .soobshchenie { margin-bottom: 10px; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .25); color: #fff; }
+
+/* правая колонка */
+.kolonka-rabota { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; background: #fff; }
+.kolonka-rabota > * { margin: 0; }
+.kolonka-rabota .chernovik-blok { margin: 0; }
+.kolonka-rabota .chernovik-blok > details { margin: 10px 0 0; }
+.kolonka-rabota .etap-otveta { font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+.kolonka-rabota .dejstviya.glavnye { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.kolonka-rabota .dejstviya .podskazka-ploshchadki { margin: 8px 0 0; }
+.kolonka-rabota .rekomendacii .razdel + .razdel { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.kolonka-rabota .rekomendacii .razdel h4 { margin: 0 0 8px; }
+.kolonka-rabota .rekomendacii .chto-vazhno { margin-top: 8px; }
+.blok-upr .podblok:first-child { border-top: none; padding-top: 0; }
+.blok-upr .podblok + .podblok { margin-top: 14px; }
+.blok-upr label { display: block; font-size: 13.5px; color: var(--mut); margin-bottom: 6px; }
+.zametki .zametka + .zametka, .zametki .zametka + .forma-zametki { margin-top: 12px; }
+.zametki .zametka .meta { font-size: 12.5px; color: var(--mut); font-weight: 600; }
+.zametki .forma-zametki { margin-top: 12px; }
+.zametki .forma-zametki label { display: block; font-size: 13.5px; color: var(--mut); margin-bottom: 6px; }
+
+/* кнопки одинаковые: один класс .b - одна форма, размер и шрифт; главные действия (.b.main) - тёмная заливка
+   («Сохранить» тоже), остальные - белые с тёмной рамкой */
+.kartochka .b {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none;
+  min-height: 42px; padding: 10px 18px; margin: 0; width: auto;
+  border: 1.5px solid var(--side); border-radius: 9px; background: #fff; color: var(--side);
+  text-decoration: none; cursor: pointer; text-align: center;
+}
+.kartochka .b:hover { background: #e7f1f0; border-color: var(--side); }
+.kartochka .b.main { background: var(--side); border-color: var(--side); color: #fff; }
+.kartochka .b.main:hover { background: #1f5656; border-color: #1f5656; }
+/* «Сохранить» снятия отметки стоит прямо на тёмном фоне - там тёмная кнопка не видна, она белая с тёмным текстом */
+.kartochka .kolonka-otzyv .b.main.svyaz-snyat { background: #fff; border-color: #fff; color: var(--side); }
+.kartochka .b:disabled { opacity: .5; cursor: not-allowed; }
+.ryad-knopok-k { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.ryad-knopok-k > form { margin: 0; }
+.dejstviya.vtorostepennye .ryad-knopok-k { margin-top: 0; }
+.dejstviya.vtorostepennye .podskazka-ploshchadki { margin: 8px 0 0; }
+/* раскрывающаяся кнопка («Передать управляющему» / «Передать администратору»): вид кнопки, стрелка слева; открытая
+   занимает всю строку - форма под кнопкой */
+.kartochka details.knopka-raskryt { border: none; background: none; margin: 0; border-radius: 0; }
+.kartochka details.knopka-raskryt > summary.b { padding: 10px 18px; font-size: 14.5px; color: var(--side); }
+.kartochka details.knopka-raskryt[open] { flex-basis: 100%; }
+.kartochka details.knopka-raskryt[open] > summary.b { border-bottom: 1.5px solid var(--side); background: #e7f1f0; }
+.kartochka details.knopka-raskryt > .body { padding: 12px 0 0; }
+.kartochka details.knopka-raskryt label { display: block; font-size: 13.5px; color: var(--mut); margin-bottom: 6px; }
+
+/* у всех сворачиваемых блоков карточки стрелка
+   слева вплотную к названию: ▸ свёрнуто, ▾ открыто; нажимается вся строка названия */
+.kartochka details > summary { justify-content: flex-start; gap: 8px; }
+.kartochka details > summary::after { content: none; }
+.kartochka details > summary::before { content: "▸"; flex: none; width: 14px; font-size: 16px; line-height: 1; }
+.kartochka details[open] > summary::before { content: "▾"; }
+
+@media (max-width: 900px) {
+  .kartochka-kolonki { grid-template-columns: 1fr; background: none; }
+  .kolonka-otzyv { position: static; max-height: none; overflow: visible; padding: 6px 18px 20px; }
+  .kolonka-rabota { padding: 16px 18px 20px; border-radius: 0 0 14px 14px; }
+}
+@media (max-width: 600px) {
+  .kolonka-otzyv { padding: 4px 14px 18px; }
+  .kolonka-rabota { padding: 14px 12px 16px; }
+  .kartochka .b, .kartochka details.knopka-raskryt > summary.b { min-height: 44px; font-size: 15px; }
+  .ryad-knopok-k > *, .ryad-knopok-k > form .b { flex: 1 1 auto; }
+  .ryad-knopok-k > form .b { width: 100%; }
+}
+
+/* ---------- карточка: шапка, колонки, кнопки ---------- */
+/* «← Назад»: узкий экран и телефон - над карточкой слева; широкий - слева от карточки на уровне заголовка, закреплена */
+.soderzhimoe:has(.kartochka-ramka) { max-width: 1240px; }
+.nazad-k { display: inline-block; font-size: 14.5px; font-weight: 600; text-decoration: none; padding: 6px 0; margin-bottom: 4px; }
+.nazad-k:hover { text-decoration: underline; }
+@media (min-width: 1100px) {
+  .soderzhimoe:has(.kartochka-ramka) { max-width: 1360px; }
+  .kartochka-ramka { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .nazad-k { position: sticky; top: 12px; margin: 26px 0 0; }
+}
+/* значок площадки в шапке - ссылка на отзыв на площадке */
+.darkband a.tag-ploshchadka { text-decoration: none; cursor: pointer; }
+.darkband a.tag-ploshchadka:hover { text-decoration: underline; }
+/* звёзды: пустые - та же ★, полупрозрачная; крупнее на ~1/5 */
+.darkband .tag-zvezdy .zv { font-size: 15px; letter-spacing: 1px; line-height: 1; }
+.darkband .tag-zvezdy .zv-pustye { opacity: .35; }
+/* тонкая светлая линия между шапкой и тёмным блоком отзыва - на уровне начала белой колонки */
+.kartochka .darkband { border-bottom: 1px solid rgba(255, 255, 255, .22); }
+/* заголовок тёмного блока: компьютер - «Отзыв о стоматологической клинике:», телефон - «Отзыв» */
+.zag-telefon { display: none; }
+/* «Пациент вышел на связь»: сохранённая отметка выключена - подсказка и «Сохранить» (снимается только по кнопке) */
+.svyaz-snyat-podskazka { display: none; margin: 10px 0 0; font-size: 13.5px; color: #f4fbf9; }
+.forma-svyaz.svyaz-otmechena:not(:has([data-svyaz]:checked)) .svyaz-snyat-podskazka { display: block; }
+@media (max-width: 600px) {
+  .zag-shirokij { display: none; }
+  .zag-telefon { display: inline; }
+  /* переключатели («Пациент вышел на связь», «Только мои ответы») - высота 44 px, как галочки и кнопки */
+  .pereklyuchatel { min-height: 44px; }
+  .pereklyuchatel input { height: 44px; top: 0; }
+}

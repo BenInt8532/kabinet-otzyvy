@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block main_klass %} glavnaya-upr{% endblock %}
+{% block content %}
+{% from "_metki.html" import zagolovok %}
+<link rel="stylesheet" href="/static/upravlyayushchij.css">
+{% if soobshchenie %}<p class="soobshchenie" role="status">{{ soobshchenie }}</p>{% endif %}
+{# порядок главной (дашборд, потом подробности раскрываются):
+   период -> строка ссылок на части «Требует вашего внимания» -> «Статистика за период» (плитки, графики, работа
+   администратора) -> «Требует вашего внимания» (раскрыт, если не пусто) -> жалобы, чего не
+   хватает, сотрудники (порядок - marshruty_upravlyayushchij._spiski) -> «Выполнено важное за неделю» -> «Удалённые с
+   площадки» (свёрнут). Полоса периода и строка ссылок - в _svodka.html (над статистикой). #}
+{% include "_svodka.html" %}
+{# «Все отзывы» - в меню #}
+{% for s in spiski %}
+{% include s.shablon %}
+{% endfor %}
+{# «Сделано за неделю» #}
+{% with s = sdelano %}{% include "_spisok.html" %}{% endwith %}
+{# «Удалённые с площадки» за выбранный период - внизу, свёрнуто; число - «Удалено с площадки» в статистике #}
+{% with s = udalennye %}{% include "_spisok.html" %}{% endwith %}
+{# ссылки «Отвеченные — все отвеченные отзывы клиники» нет: дублировала бы вкладку в шапке #}
+{% endblock %}

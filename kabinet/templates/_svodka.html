@@ -1,0 +1,152 @@
+{# «Статистика за период»: шапка дашборда, не свёрнута - кнопки периода, плитки, три графика
+   (inline SVG, без библиотек и скриптов) #}
+{% set srochno = svodka.rabota.prosrocheno_seychas or svodka.plitki|selectattr("krasnaya")|list %}
+{% from "_metki.html" import ssylka_chisla %}
+{% set SPISOK = "/upravlyayushchij/otzyvy" %}{# страница-список управляющего (vid -> строки) #}
+{# полоса периода липнет к верху экрана; sticky работает в пределах родителя, поэтому
+   полоса - прямо в main, над «Статистикой за период» #}
+<div class="lipkij-period" id="period-polosa">
+  <span class="lipkij-period-podpis">Период:</span>
+  <nav class="period" aria-label="Период">
+    {% for p in svodka.periody %}
+    <a class="b{% if p.vybran %} main{% endif %}" href="?period={{ p.kod }}"{% if p.vybran %} aria-current="page"{% endif %}>{{ p.nazvanie }}</a>
+    {% endfor %}
+  </nav>
+</div>
+{% if ssylki is defined and ssylki %}{% include "_ssylki_razdelov.html" %}{% endif %}
+<section class="obzor blok" id="obzor">{# у обзора красной полосы нет — всегда зелёная, как у нейтральных блоков #}
+  <div class="obzor-shapka">
+    <h2>Статистика за период</h2>
+  </div>
+  <p class="stroka-perioda">{{ svodka.stroka_perioda }}</p>
+
+  <div class="plitki">
+    {% for p in svodka.plitki %}
+    <div class="plitka plitka-{{ p.kod }}{% if p.krasnaya %} krasnaya{% endif %}">
+      <div class="plitka-nazvanie">{{ p.nazvanie }}</div>
+      {# «Опасные» и «Хорошие» - число ссылкой на эти отзывы; «в срок» и «ответили» - доли, не ссылки #}
+      {% if p.chislo is not none %}<div class="plitka-chislo">{% if p.vid %}{{ ssylka_chisla(p.n, SPISOK, {"vid": p.vid, "period": svodka.kod}) }}{% else %}{{ p.chislo }}{% endif %}</div>{% endif %}
+      {# «из них ждут больше суток: N» - N ссылкой на эти отзывы (сроки управляющего - рекомендации) #}
+      {% if p.podpis %}<div class="plitka-podpis{% if p.chislo is none %} krupno{% endif %}">{{ p.podpis }}{% for s in p.stroki or [] %}<span class="plitka-stroka">{{ s }}</span>{% endfor %}{% if p.dolgo %}; из них ждут больше суток: {{ ssylka_chisla(p.dolgo, SPISOK, {"vid": "opasnye_dolgo", "period": svodka.kod}) }}{% endif %}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {# графики: «Отзывы по неделям» во всю ширину; под ним в один ряд «За что хвалят» (слева,
+     зелёные полосы) и «На что жалуются» (справа, красные); на телефоне - друг под другом #}
+  <div class="grafiki">
+    <figure class="grafik grafik-shirokij" id="grafik-nedeli">
+      <figcaption>Отзывы по неделям</figcaption>
+      {# в легенде - итоги за период («зелёное — хороших всего столько-то за этот период»), шкалы нет #}
+      {% set it = svodka.itogi_nedel %}
+      {# пятый пункт легенды на 390 px переносил «Отвечено — | 1» на две строки - пункт легенды не разрывается #}
+      {# вниз от оси три части - без ответа (у оси, серая), закрыто без ответа
+         (отдельный цвет, тёмно-серая), отвечено (дальше всех, светло-серая); «Отвечено» = плитке «Ответили на отзывы» #}
+      <p class="legenda"><span class="punkt"><span class="kv kv-h"></span>Хорошие — {{ it.horoshih }}</span> <span class="punkt"><span class="kv kv-p"></span>Плохие — {{ it.plohih }}</span> <span class="punkt"><span class="kv kv-o"></span>Отвечено — {{ it.otvecheno }}</span> <span class="punkt"><span class="kv kv-z"></span>Закрыто без ответа — {{ it.zakryto }}</span> <span class="punkt"><span class="kv kv-b"></span>Без ответа — {{ it.bez_otveta }}</span></p>
+      <p class="legenda-poyasnenie">Вверх от оси — пришедшие отзывы, вниз — те же отзывы: ответили, закрыли без ответа или нет</p>
+      {# SVG без встроенных стилей, viewBox по числу недель; ось y=100: выше пришедшие (плохие у оси), ниже
+         те же отзывы - без ответа серые, закрыто без ответа тёмно-серые, отвечено светло-серые #}
+      {% set w = svodka.nedeli|length * 10 %}
+      <svg class="stolbiki" viewBox="0 0 {{ w }} 200" preserveAspectRatio="none" role="img" aria-label="Отзывы по неделям: вверх хорошие и плохие, вниз отвечено, закрыто без ответа и без ответа">
+        {% for n in svodka.nedeli %}
+        <g class="nedelya" data-s="{{ n.s }}" data-horoshih="{{ n.horoshih }}" data-plohih="{{ n.plohih }}" data-otvecheno="{{ n.otvecheno }}" data-bez-otveta="{{ n.bez_otveta }}" data-zakryto="{{ n.zakryto }}">
+          <title>{{ n.podpis }}–{{ n.podpis_po }}: хороших {{ n.horoshih }}, плохих {{ n.plohih }}; отвечено {{ n.otvecheno }}, закрыто без ответа {{ n.zakryto }}, без ответа {{ n.bez_otveta }}</title>
+          <rect class="chast-p" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 - n.vysota_p }}" width="8" height="{{ n.vysota_p }}"></rect>
+          <rect class="chast-h" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 - n.vysota_p - n.vysota_h }}" width="8" height="{{ n.vysota_h }}"></rect>
+          <rect class="chast-b" x="{{ loop.index0 * 10 + 1 }}" y="100" width="8" height="{{ n.vysota_b }}"></rect>
+          <rect class="chast-z" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 + n.vysota_b }}" width="8" height="{{ n.vysota_z }}"></rect>
+          <rect class="chast-o" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 + n.vysota_b + n.vysota_z }}" width="8" height="{{ n.vysota_o }}"></rect>
+        </g>
+        {% endfor %}
+        <line class="os" x1="0" y1="100" x2="{{ w }}" y2="100" vector-effect="non-scaling-stroke"></line>
+      </svg>
+      <div class="podpisi-nedel">
+        {% for n in svodka.nedeli %}<span>{% if n.s_podpisyu %}{{ n.podpis }}{% endif %}</span>{% endfor %}
+      </div>
+    </figure>
+
+    <figure class="grafik" id="grafik-hvalyat">
+      <figcaption>{{ svodka.zagolovok_hvalyat }}</figcaption>
+      <p class="podpis-grafika">{{ svodka.podpis_neskolko_tem }}</p>
+      {# вся строка темы (название, полоса, число) - ссылка на отзывы темы за выбранный период #}
+      {% for t in svodka.hvalyat.temy %}
+      <div class="polosa-temy" data-tema="{{ t.pokaz }}" data-chislo="{{ t.otzyvy|length }}">
+        <a class="polosa-ssylka" href="{{ SPISOK }}?{{ {'tema': t.kod, 'vid': 'hvalyat', 'period': svodka.kod}|urlencode }}">
+        <div class="polosa-podpis"><span class="polosa-nazvanie">{{ t.pokaz }}</span><span class="polosa-chislo">{{ t.otzyvy|length }}</span></div>
+        <svg class="polosa-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="polosa-fon" width="100" height="10" rx="2"></rect><rect class="polosa-zalivka zelenaya" width="{{ t.polosa }}" height="10" rx="2"></rect></svg>
+        </a>
+      </div>
+      {% else %}
+      {% if not svodka.hvalyat.razmecheno %}<p class="podpis-mut">{% if svodka.hvalyat.vsego %}У хороших отзывов за период темы похвал не определены{% else %}Хороших отзывов за период нет{% endif %}</p>{% endif %}
+      {% endfor %}
+      {# «Без конкретики» - последняя серая полоса «Общие слова», с отступом от тем (не data-tema: не тема) #}
+      {% set ob = svodka.hvalyat.obshchie %}
+      {% if ob %}
+      <div class="polosa-temy polosa-obshchie" id="pohvala-obshchie" data-chislo="{{ ob.chislo }}">
+        <a class="polosa-ssylka" href="{{ SPISOK }}?{{ {'vid': 'hvalyat_obshchie', 'period': svodka.kod}|urlencode }}">
+        <div class="polosa-podpis"><span class="polosa-nazvanie">{{ ob.pokaz }}</span><span class="polosa-chislo">{{ ob.chislo }}</span></div>
+        <svg class="polosa-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="polosa-fon" width="100" height="10" rx="2"></rect><rect class="polosa-zalivka seraya" width="{{ ob.polosa }}" height="10" rx="2"></rect></svg>
+        </a>
+      </div>
+      {% endif %}
+    </figure>
+
+    <figure class="grafik" id="grafik-zhaloby">
+      <figcaption>{{ svodka.zagolovok_zhaloby }}</figcaption>
+      <p class="podpis-grafika">{{ svodka.podpis_neskolko_tem }}</p>
+      {% for t in svodka.temy %}
+      <div class="polosa-temy" data-tema="{{ t.pokaz }}" data-chislo="{{ t.chislo }}">
+        <a class="polosa-ssylka" href="{{ SPISOK }}?{{ {'tema': t.kod, 'vid': 'zhaloby', 'period': svodka.kod}|urlencode }}">
+        <div class="polosa-podpis"><span class="polosa-nazvanie">{{ t.pokaz }}</span><span class="polosa-chislo">{{ t.chislo }}</span></div>
+        <svg class="polosa-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="polosa-fon" width="100" height="10" rx="2"></rect><rect class="polosa-zalivka" width="{{ t.polosa }}" height="10" rx="2"></rect></svg>
+        </a>
+      </div>
+      {% else %}
+      <p class="podpis-mut">Плохих отзывов за период нет</p>
+      {% endfor %}
+    </figure>
+  </div>
+
+  {# «Ваша работа» / «Разобрано за неделю» на экран не выводятся: разобранное видно в «Сделано за неделю»; число
+     «Разобрано за неделю» (= «Просмотрено» за 7 дней) - в svodka для сверки (python -m kabinet.svodka) #}
+  <div class="rabota-admina">
+    <h3>Работа администратора</h3>
+    <div class="rabota-chisla">
+      {# основа названа словами (у плитки - «Плохие: ответили в срок»); нечего считать - словами #}
+      {% set vs = svodka.rabota.v_srok %}
+      <p>Все новые: ответили в срок — {% if vs.y %}{{ vs.x }} из {{ vs.y }} ({{ vs.procent }}%){% else %}новых отзывов с ответом или вышедшим сроком за период не было{% endif %}</p>
+      {% if svodka.merila.skorost.mediana_chasov is not none %}<p>Обычно отвечают за {{ svodka.merila.skorost.mediana_chasov }} ч <span class="podpis-mut">от появления отзыва в кабинете до ответа (медиана)</span></p>{% endif %}
+      {# здесь только число; сам список - часть «Просрочено администратором» в «Требует вашего внимания» #}
+      {# «Просрочено» - здесь, в строке ссылок наверху и частью «Просрочено
+         администратором»; число везде - длина одного списка svodka.prosrocheno #}
+      <p>Просрочено сейчас: {{ ssylka_chisla(svodka.prosrocheno|length, SPISOK, {"vid": "prosrocheno", "period": svodka.kod}) }}</p>
+    </div>
+    {# по дате отметки «Пациент вышел на связь» в выбранном периоде; числа - ссылки на списки,
+       ноль - не ссылка; без процентов #}
+    {% set sv = svodka.svyaz %}
+    <div class="rabota-chisla svyaz-chisla" id="svyaz-chisla">
+      {# при нуле прямо: отметок нет («0, из них …» читалось бы как провал) #}
+      {% if sv.vse %}
+      {# итог связи («из них вернулись») на экран не идёт #}
+      <p>Пациент вышел на связь: {{ ssylka_chisla(sv.vse|length, "/upravlyayushchij/svyaz", {"period": svodka.kod}) }}</p>
+      {% else %}
+      <p>За период отметок «Пациент вышел на связь» нет</p>
+      {% endif %}
+    </div>
+    {# изменения отзыва после ответа: число = len списка, ссылка на тот же список; ноль - не ссылка #}
+    {% set iz = svodka.izmeneniya %}
+    <div class="rabota-chisla izmeneniya-chisla" id="izmeneniya-chisla">
+      <p>Повысили оценку после ответа: {{ ssylka_chisla(iz.povysili|length, "/upravlyayushchij/izmeneniya", {"period": svodka.kod, "vid": "povysili"}) }}</p>
+      {# одно число за выбранный период; нажатие - к свёрнутому списку «Удалённые с площадки» внизу страницы (он
+         раскрывается); ноль - не ссылка #}
+      {% set n_ud = iz.udaleny|length %}
+      <p>Удалено с площадки: {% if n_ud %}<a class="chislo-ssylka" href="#spisok-udalennye" data-chislo="udaleno">{{ n_ud }}</a>{% else %}<span data-chislo="udaleno">0</span>{% endif %}</p>
+    </div>
+    {# «старые» - отзывы до подключения кабинета, без срока; числа - сейчас и за 7 дней #}
+    <div class="rabota-chisla">
+      <p>Старые отзывы (до подключения) без ответа: {{ ssylka_chisla(svodka.starye_ostalos|length, SPISOK, {"vid": "starye_ostalos", "period": svodka.kod}) }}</p>
+      {# число - ссылка на эти отзывы, как у администратора; ноль - не ссылка #}
+      <p>Старых отвечено за последние 7 дней: {{ ssylka_chisla(svodka.starye_otvecheno|length, SPISOK, {"vid": "starye_otvecheno", "period": svodka.kod}) }}</p>
+    </div>
+  </div>
+</section>

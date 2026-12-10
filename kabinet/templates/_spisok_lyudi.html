@@ -1,0 +1,38 @@
+{% from "_metki.html" import stroka, zagolovok, chislo with context %}
+{# «Сотрудники»: части «Кого хвалят» / «Кого ругают» за период
+   (svodka._personal); части - section с id spisok-kogo_hvalyat / spisok-kogo_rugayut (тесты берут их по id) #}
+{% macro chast(c_s) %}
+{# «Кого хвалят» — зелёная полоса слева, «Кого ругают» — красная #}
+<section class="spisok-upr chast lyudi {{ 'zelenaya' if c_s.kod == 'kogo_hvalyat' else 'krasnaya' }}" id="spisok-{{ c_s.kod }}">
+  <details>
+    {{ zagolovok(c_s) }}
+    <div class="body">
+      {% if c_s.podpis %}<p class="podpis-mut">{{ c_s.podpis }}</p>{% endif %}
+      {% for c in c_s.lyudi %}
+      <details class="chelovek" data-chelovek="{{ c.podpis }}">
+        <summary class="podspisok"><span class="sotrudnik-imya">{{ c.podpis }}{% if c.rol %} <span class="podpis-mut">(имя в отзывах не названо)</span>{% endif %}</span>{{ chislo(c.chislo, slova=c_s.slova) }}</summary>
+        <div class="body">
+          {% if c.temy %}<p class="temy-cheloveka">{{ c_s.temy_podpis }}: {% for t, n in c.temy %}{{ t }}{% if n > 1 %} ({{ n }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+          {% for r in c.otzyvy %}
+          {{ stroka(r) }}
+          {% endfor %}
+        </div>
+      </details>
+      {% else %}
+      <p>{{ c_s.pusto }}</p>
+      {% endfor %}
+      {% if c_s.bez_sotrudnika %}<p class="podpis-mut">Жалоб без указания, на кого: {{ c_s.bez_sotrudnika }}</p>{% endif %}
+    </div>
+  </details>
+</section>
+{% endmacro %}
+<section class="spisok-upr lyudi-blok" id="spisok-{{ s.kod }}">
+  <details>
+    {{ zagolovok(s) }}
+    <div class="body">
+      {% if s.podpis %}<p class="podpis-mut">{{ s.podpis }}</p>{% endif %}
+      {{ chast(s.hvalyat) }}
+      {{ chast(s.rugayut) }}
+    </div>
+  </details>
+</section>

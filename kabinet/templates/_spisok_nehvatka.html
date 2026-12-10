@@ -1,0 +1,22 @@
+{% from "_metki.html" import stroka, zagolovok, chislo with context %}
+<section class="spisok-upr nehvatka{% if s.krasnye %} srochnyj{% endif %}" id="spisok-nehvatka">
+  <details>
+    {{ zagolovok(s) }}
+    <div class="body">
+      {% if s.podpis %}<p class="podpis-mut">{{ s.podpis }}</p>{% endif %}
+      {% for g in s.gruppy %}
+      <details>
+        {# шапка группы - как у других вложенных списков: «Название (N)» #}
+        <summary class="podspisok"><span class="spisok-nazvanie">{{ g.podpis }}</span>{{ chislo(g.chislo) }}{% if g.povtor >= 2 %} <span class="metka metka-srok">повторяется: {{ g.povtor }} за 12 мес.</span>{% endif %}</summary>
+        <div class="body">
+          {% for r in g.otzyvy %}
+          {{ stroka(r) }}
+          {% endfor %}
+        </div>
+      </details>
+      {% else %}
+      <p>За период предложений нет</p>
+      {% endfor %}
+    </div>
+  </details>
+</section>

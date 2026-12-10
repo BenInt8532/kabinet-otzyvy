@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ (zagolovok or 'Отзывы').split(' (')[0] }}{% endblock %}
+{% block content %}
+{% from "_metki.html" import stroka %}
+<link rel="stylesheet" href="/static/upravlyayushchij.css">
+{# страница-список за числом (переход от числа к отзывам): общая у обеих ролей - у
+   управляющего /upravlyayushchij/otzyvy и /upravlyayushchij/svyaz, у администратора /spisok/otzyvy #}
+{# ссылки «← назад» нет: меню в шапке #}
+<h1 id="zagolovok-filtra">{{ zagolovok }}</h1>
+<p class="podpis-mut">{{ stroka_perioda }}</p>
+<section class="spisok-upr filtr-temy" id="spisok-filtr">
+  {% for r in stroki %}
+  {{ stroka(r) }}
+  {% else %}
+  <p>Отзывов нет</p>
+  {% endfor %}
+</section>
+{% endblock %}

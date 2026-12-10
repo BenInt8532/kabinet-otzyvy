@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Все отзывы{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/upravlyayushchij.css">
+{# ссылки «← назад» нет: меню в шапке #}
+{# число - у выбранных дат («С … по … найдено: N»), не в заголовке; «Последних 30 дней»
+   нет - после смены дат это было бы неправдой #}
+<h1>Все отзывы клиники</h1>
+{% if soobshchenie %}<p class="soobshchenie" role="status">{{ soobshchenie }}</p>{% endif %}
+{# блоков дашборда здесь нет - один раскрытый список, деление и фильтр дат #}
+<p class="podpis-mut">Отметьте галочками, что передать администратору.</p>
+{% include "_vse_otzyvy.html" %}
+{# Массовая передача: галочки - в строках списка (каждый отзыв один раз), форма под списком;
+   галочки связаны с формой атрибутом form - работает без JS #}
+{# «Выбрать все» нет; Shift+щелчок отмечает диапазон внутри одного списка (kabinet.js);
+   плавающая панель внизу видна при одной и больше галочке; комментарий необязателен #}
+<form method="post" action="/upravlyayushchij/peredat-neskolko" id="forma-peredat" class="chernovik-blok forma-peredat">
+  <h4>Передать администратору выбранные отзывы</h4>{# не «отмеченные»: путались бы с «Отвеченные» #}
+  <p class="podpis-mut">Shift+щелчок отмечает несколько строк подряд.</p>
+  <label for="peredat-vse-kommentarij">Комментарий для администратора, общий для всех выбранных (необязательно)</label>
+  <textarea class="ot" id="peredat-vse-kommentarij" name="kommentarij" rows="3" maxlength="1000"></textarea>
+  <button type="submit" class="b main">Передать администратору</button>
+</form>
+<div class="panel-vybora" data-panel-vybora role="region" aria-label="Выбранные отзывы" hidden>
+  <span>Выбрано: <strong data-vybrano>0</strong></span>
+  <button type="submit" class="b main" form="forma-peredat">Передать администратору</button>
+  <button type="button" class="b" data-snyat-vybor>Снять выбор</button>
+</div>
+{% endblock %}

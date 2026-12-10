@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Открыть на площадке{% endblock %}
+{% block content %}
+{# кнопка «Открыть на площадке» всегда рабочая. Демо-клиника выдуманная - отзыва на площадке нет, кнопка ведёт сюда; у
+   настоящей клиники без ссылки - та же страница с
+   подсказкой, как найти отзыв (marshruty_kartochka.ploshchadka_zaglushka) #}
+<article class="wrap kartochka zaglushka-ploshchadki">
+  <div class="darkband">
+    {% if s.demo %}
+    <h1>Демо: здесь откроется отзыв {{ s.ploshchadka_v }}</h1>
+    {% else %}
+    <h1>Открыть на площадке</h1>
+    {% endif %}
+  </div>
+  <div class="kartochka-telo">
+    <section class="blok">
+      {% if s.demo %}
+      <p>В демо-версии клиника выдуманная, поэтому отзыва на площадке нет. В рабочей версии кнопка открывает этот отзыв на площадке — там вставляют ответ, потом в кабинете нажимают «Опубликовал».</p>
+      {% else %}
+      <p class="preduprezhdenie krasnoe ssylka-ne-najdena">Ссылка на этот отзыв не найдена — откройте площадку и найдите отзыв от {{ s.data_poiska }}</p>
+      {% endif %}
+    </section>
+    <section class="blok">
+      <div class="meta">{{ s.ploshchadka }} · {{ s.data }} · {{ s.zvezdy }}</div>
+      <p class="polnyj-tekst tekst-otzyva">«{{ s.tekst }}»</p>
+    </section>
+    <a class="b" href="/otzyv/{{ s.id }}">Вернуться к отзыву</a>
+  </div>
+</article>
+{% endblock %}

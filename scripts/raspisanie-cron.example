@@ -1,0 +1,19 @@
+# Сбор новых отзывов на Linux-сервере: рабочие клиники в 6:00 и 13:00, демо в 6:30 и 13:30 (не одновременно), оба сбора полные.
+# Поставить: crontab -e (от пользователя, под которым работает кабинет) и вставить строки ниже,
+# заменив /opt/kabinet-otzyvy на папку кабинета, <kod1> <kod2> - на коды рабочих клиник из kabinet/kliniki.json.
+# Перед первым запуском (один раз):
+#   bash zapusk.sh                                   - окружение .venv, зависимости, .env (остановить Ctrl+C)
+#   .venv/bin/python -m pip install -r kabinet/sbor/requirements-sbor.txt
+#   .venv/bin/python -m playwright install chromium
+#   sudo .venv/bin/python -m playwright install-deps chromium
+#   ключ GIGACHAT_AUTH_KEY - в .env; для демо - список demo/kliniki-istochniki.json (образец - demo/kliniki-istochniki.example.json)
+# Сборщик - только модулем из корня кабинета (python -m kabinet.sbor_novyh): запуск файлом даёт ImportError.
+# GIGA_NO_SSL_VERIFY=1 - как во всех прогонах цепочки: у GigaChat сертификат НУЦ Минцифры, Python его не знает
+# (cepochka/gigachat_api.py). В .env эта переменная не работает: из .env берутся только KABINET_* и ключ GigaChat.
+# Журналы - data/sbor/cron-*.log; итог по клиникам - data/sbor/<дата-время>/itog.txt.
+
+# рабочие клиники (база - KABINET_BAZA из .env или data/kabinet.db)
+0 6,13 * * *  cd /opt/kabinet-otzyvy && mkdir -p data/sbor && GIGA_NO_SSL_VERIFY=1 PYTHONIOENCODING=utf-8 .venv/bin/python -m kabinet.sbor_novyh --klinika <kod1> --klinika <kod2> >> data/sbor/cron-rabochie.log 2>&1
+
+# демо Test Clinic - в свою базу
+30 6,13 * * *  cd /opt/kabinet-otzyvy && mkdir -p data/sbor && GIGA_NO_SSL_VERIFY=1 PYTHONIOENCODING=utf-8 .venv/bin/python -m kabinet.sbor_novyh --klinika test-clinic --baza data/kabinet-demo-test.db >> data/sbor/cron-demo.log 2>&1
